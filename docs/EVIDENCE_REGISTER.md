@@ -17,3 +17,13 @@ compatibility listings are references. The repository summarizes findings and
 contains no copies of those publications. Record provenance and license
 terms before incorporating external material. Keep proprietary OEM firmware,
 EEPROM dumps, VINs, and credentials outside the repository.
+
+## QA-001
+
+The [QA-001 static review](https://github.com/bennyboopy/Open8GMC/pull/2#pullrequestreview-6208226180)
+identified three host test cases. The mock tests now check the exact reported
+fault mask after successful disable, failed disable while a mock output is
+enabled, and reinitialization clearing latched fault history. The public HAL
+header defines the scope of backend confirmation. The default GCC 14.2 build
+and the GCC UndefinedBehaviorSanitizer build both passed. Physical isolation
+and target behavior remain unverified.

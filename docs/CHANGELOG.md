@@ -9,3 +9,5 @@
   qualification gates.
 - Recorded RE-001 source evidence, candidate silicon memory ranges, and
   specimen verification requirements.
+- Addressed QA-001 with additional fault and reinitialization coverage, a
+  public HAL confirmation contract, and local input guidance.

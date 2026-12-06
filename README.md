@@ -22,3 +22,11 @@ See the [textbook](docs/TEXTBOOK.md) for the safety model,
 [evidence register](docs/EVIDENCE_REGISTER.md) for provenance and licensing,
 [roadmap](docs/ROADMAP.md) for milestone gates, and
 [changelog](docs/CHANGELOG.md) for changes.
+
+## Local inputs
+
+Keep authorized OEM images and EEPROM dumps outside the checkout when possible.
+The root-level `local-inputs/` directory is ignored as a convenience for local
+analysis. Git ignore rules do not enforce access or prevent forced additions.
+Review staged files and keep OEM binaries, EEPROM dumps, VINs, credentials,
+and raw excerpts out of commits.

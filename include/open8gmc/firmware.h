@@ -5,7 +5,11 @@
 
 typedef struct {
     void *context;
-    /* Request that every actuator output be disabled. Return whether confirmed. */
+    /*
+     * Request that every actuator output be disabled. A true return reports
+     * backend confirmation under this software contract and does not establish
+     * physical isolation of the actuator circuits.
+     */
     bool (*disable_actuators)(void *context);
 } Open8gmcHal;
 
