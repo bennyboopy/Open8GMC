@@ -1,0 +1,9 @@
+# Changelog
+
+## v0.01
+
+- Added a C11 host build and a disable-only actuator abstraction.
+- Added tests for initialization, repeated safe-state requests, backend failures,
+  fault latching, and retry behavior.
+- Documented the candidate toolchain, hardware evidence gaps, and target
+  qualification gates.
