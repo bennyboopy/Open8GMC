@@ -70,9 +70,10 @@ low-address flash blocks for a reset configuration halfword whose low byte
 is `0x5A`. The manual lists silicon address `0x0000_4000` as one of those
 locations and places the reset vector four bytes after the block start.
 The reported `0x015A` would set the VLE flag and leave the BAM watchdog
-enable flag clear. The vector field would need to encode `0x0000_0734`
-to support the historical entry claim. Canonical bytes and the file-to-device
-mapping are still needed to test that claim. The inventory reports candidate
+enable flag clear. Local inspection of the SHA-256-matched 2 MiB image confirmed the reported
+halfword at file offset `0x4000` and vector value `0x0000_0734` at file offset
+`0x4004`. The inventory found one candidate among the six checked offsets.
+The file-to-device mapping and actual boot selection remain unverified. The inventory reports candidate
 file offsets and the address encoded in the vector as separate fields.
 [MPC5565 reference manual, sections 4.4.3.5 and 15.3.2.1.1](https://www.nxp.com/docs/pcn_attachments/15164_MPC5565RM.pdf)
 
