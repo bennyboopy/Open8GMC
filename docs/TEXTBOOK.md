@@ -90,3 +90,29 @@ image were unavailable for this review.
 | Exceptions | Trace IVPR/IVOR initialization, vector targets, and when exceptions are enabled. |
 | Clocks and watchdog | Separate BAM configuration from subsequent stock writes. Confirm board clock sources and watchdog setup or servicing with MCU and board evidence. |
 | External drivers | Confirm driver circuitry, reset behavior, and enable dependencies from the board before relying on any software state. |
+
+## eTPU channel ownership
+
+The MPC5565 has one 32-channel eTPU engine, eTPU_A. The historical dual-bank
+explanation for overlapping injector and MultiAir labels is superseded
+conditional on confirming the MPC5565 in the specimen. Logical event or
+object numbers and native channels must each be traced before assigning
+ownership. The host model allocates one exclusive owner per native channel
+0–31 and rejects unresolved mappings, invalid channels, and duplicate claims.
+[MPC5565 product brief, Table 1 and section 2.6.15](https://www.nxp.com/docs/en/product-brief/MPC5565PB.pdf)
+
+The following anchors were recovered from historical project records cited in
+[RE-004/005](https://github.com/bennyboopy/Open8GMC/issues/5). Their stock
+descriptor writes, runtime state, and physical routing remain unverified.
+
+| Item | Recovered observation |
+| --- | --- |
+| Injector candidate objects | 24, 23, 19, 18 (E-INJ-016). The overlap with MultiAir labels 23 and 24 remains unresolved. |
+| MultiAir Group C | Candidate channels 23–26, pads 137–140, balls F1/E1/E3/D3 (E-MAIR-016/017). |
+| PASS67 descriptor inventory | 12 configured descriptors labeled 5, 6, 9, 10, 11, 12, 13, 14, 23, 24, 25, 26. Reported table base `0x2BBB4` and 16-byte stride. Reported register-address pairs `0xC3FC0400 + 16*n` and four bytes higher, with pad label `n + 114`. Completeness and active ownership are unverified. |
+| Electronic throttle control | Objects 10/11, candidate eMIOS 21/22 and pads 200/201. TLE7209-2R is a comparison device. The fitted H-bridge is unidentified. |
+| Serial EEPROM | Project history reports an M95128 of 16 KiB. The [BitBox compatibility listing](https://www.bitsoftware.com/bitbox/catalog/89) separately lists a 95128 for the 8GMC family. Specimen markings remain unverified. |
+
+Resolve the overlap by tracing descriptor consumers in the canonical image
+through actual register writes and runtime channel state. Then corroborate the
+result with package pin assignments, PCB routing, and driver connections.
