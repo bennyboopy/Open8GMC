@@ -7,3 +7,5 @@
   fault latching, and retry behavior.
 - Documented the candidate toolchain, hardware evidence gaps, and target
   qualification gates.
+- Recorded RE-001 source evidence, candidate silicon memory ranges, and
+  specimen verification requirements.

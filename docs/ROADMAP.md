@@ -8,6 +8,9 @@ hypotheses, evidence gaps, and source provenance. Track review in
 
 ## Target qualification
 
-Verify recovery, board and MCU identity, and startup and memory layout evidence
-before beginning a target build. Use the confirmed device evidence to qualify
-the cross compiler. Track dependencies and blockers in GitHub issues.
+[RE-001](https://github.com/bennyboopy/Open8GMC/issues/3) tracks specimen
+identification and verification of raw image coverage and address mapping.
+The next dependency, RE-002, covers offline image inventory and OEM partition
+reconstruction. Verify recovery and startup and memory layout evidence before
+beginning a target build. Qualify the cross compiler against the confirmed
+device.
