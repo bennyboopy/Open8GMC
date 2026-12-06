@@ -163,3 +163,25 @@ CR/SCR/HSR register addresses, SIU PCR writes, and channel activation paths.
 Corroborate any physical output mapping against package pins, PCB routing, and
 driver connections. Treat logical IDs, native channels, and physical outputs
 as separate identifiers throughout. [RE-005B reconciliation](https://github.com/bennyboopy/Open8GMC/issues/5#issuecomment-7458112498)
+
+## Host pressure acquisition
+
+MAP, TIP, and BARO are independent logical inputs. Host acquisition supplies
+a raw ADC count, a monotonic timestamp, and validity for each reading. The
+converter uses configured ADC full scale and reference voltage, then
+interpolates absolute pressure in pascals between two calibration points.
+Electrical limits reject invalid input. Electrically valid readings beyond
+the calibration endpoints are marked saturated. Pressure differences require
+two fresh, unsaturated readings. Future timestamps are rejected, including
+after clock resets or wrap. The 250–4750 mV and 20–300 kPa test calibration is
+synthetic.
+
+| Logical input | Historical software candidate | Candidate connector |
+| --- | --- | --- |
+| MAP | Instance 3, ADC7 / AN10 | PCM57 |
+| TIP | Instance 1, ADC12 / AN16 | PCM58 |
+| BARO | Instance 4, ADC27 / AN33 | Unresolved |
+
+The regulator and front-end measurements, the eQADC configuration, the
+sensor transfer curve, and powered routing remain specimen evidence gates.
+[RE-006](https://github.com/bennyboopy/Open8GMC/issues/8)

@@ -49,3 +49,10 @@ and target behavior remain unverified.
 | Exclusive native channel allocation | Host-tested | Tests cover boundary channels, duplicate and conflicting claims, unresolved mappings, and preservation of existing ownership after rejection. |
 | RE-005B injector reconciliation | Recovered project record | [Issue reconciliation](https://github.com/bennyboopy/Open8GMC/issues/5#issuecomment-7458112498) records E-INJ-004/016, E-MAIR-017, and the PASS67 table bounds. Descriptor file offsets, SRAM object addresses, and historical number candidates are recorded separately. Native and physical ownership remain unresolved. |
 | PASS67 register pairs | Locally verified fields | The canonical image contains the expected address pairs for all 12 reported channels in order. This corroborates the table layout and leaves runtime and physical ownership unresolved. |
+
+## RE-006
+
+| Item | Grade | Provenance and limits |
+| --- | --- | --- |
+| Pressure sensor mapping | Recovered project record | [RE-006](https://github.com/bennyboopy/Open8GMC/issues/8) cites the MM8GMC textbook v0.16 chapter 6 and master handoff REV7. Historical PCM57/58 measurements to sensor return were 47.2/46.8 kΩ and to reference were 67.2/66.9 kΩ. Powered routing remains unresolved. |
+| Pressure calibration and signed difference | Synthetic-tested | Mock inputs exercise independent channels, endpoint and midpoint conversion, electrical validity, saturation, stale or missing samples, ADC limits, and signed pressure difference. The fixture is not a production sensor transfer curve. |
