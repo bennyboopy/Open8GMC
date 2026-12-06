@@ -52,3 +52,41 @@ exact core and instruction encoding support, endianness, ABI, assembler and
 linker options, and startup conventions against the relevant MCU documentation.
 Inspect object attributes and disassembly before accepting any emitted code for
 the target. Record the tested compiler and binutils versions and build flags.
+
+## Stock image and startup evidence
+
+RE-002/003 recovered historical notes citing a candidate RCHW of
+`0x015A` near file offset `0x4000` and a candidate VLE entry of
+`0x734`. The notes also report a code-trace anchor around offset `0xC82C4`,
+calibration objects around offsets `0x1C0000`–`0x1EFFFF`, and an
+identity/integrity neighborhood around offset `0x1F0000`. Reported
+small-data base values are `r13=0x400092B0`, `r14=0x1C8000`,
+`r15=0x1D03FC`, and `r16=0x1E02F0`. The bases and candidate entry are
+reported values. OEM partition boundaries and the relation between those
+values and file offsets remain unresolved. [RE-002/003](https://github.com/bennyboopy/Open8GMC/issues/4)
+
+For MPC5565 internal flash boot, the Boot Assist Module (BAM) checks six
+low-address flash blocks for a reset configuration halfword whose low byte
+is `0x5A`. The manual lists silicon address `0x0000_4000` as one of those
+locations and places the reset vector four bytes after the block start.
+The reported `0x015A` would set the VLE flag and leave the BAM watchdog
+enable flag clear. The vector field would need to encode `0x0000_0734`
+to support the historical entry claim. Canonical bytes and the file-to-device
+mapping are still needed to test that claim. The inventory reports candidate
+file offsets and the address encoded in the vector as separate fields.
+[MPC5565 reference manual, sections 4.4.3.5 and 15.3.2.1.1](https://www.nxp.com/docs/pcn_attachments/15164_MPC5565RM.pdf)
+
+The e200z6 supports VLE. The available host GNU objdump 2.44 build lists
+x86-family targets. Qualify a PowerPC decoder by demonstrating correct
+16- and 32-bit VLE instruction decoding and branch targets on known fixtures
+before tracing a canonical image. A qualified decoder and the canonical
+image were unavailable for this review.
+[MPC5565 reference manual, section 3.5](https://www.nxp.com/docs/pcn_attachments/15164_MPC5565RM.pdf)
+
+| Startup question | Verification still required |
+| --- | --- |
+| Control flow | Check the full header, boot selection order, vector encoding, and file mapping. Decode the first instruction and trace reachable paths from the verified vector. |
+| SRAM ECC and stack | Identify where the stock code initializes ECC-backed SRAM and sets the stack pointer. Confirm ordering relative to the first stack use and other SRAM reads. |
+| Exceptions | Trace IVPR/IVOR initialization, vector targets, and when exceptions are enabled. |
+| Clocks and watchdog | Separate BAM configuration from subsequent stock writes. Confirm board clock sources and watchdog setup or servicing with MCU and board evidence. |
+| External drivers | Confirm driver circuitry, reset behavior, and enable dependencies from the board before relying on any software state. |

@@ -27,3 +27,12 @@ enabled, and reinitialization clearing latched fault history. The public HAL
 header defines the scope of backend confirmation. The default GCC 14.2 build
 and the GCC UndefinedBehaviorSanitizer build both passed. Physical isolation
 and target behavior remain unverified.
+
+## RE-002/003
+
+| Item | Grade | Provenance and limits |
+| --- | --- | --- |
+| Canonical stock identity | Recovered project record | [RE-002/003](https://github.com/bennyboopy/Open8GMC/issues/4) records a 2 MiB file with SHA-256 `5539154b80049ac1b288bcb9f6d00299304cb7c2ca2650397fb864a2fafef0bb`. Stage1 and the alternate bench read are recorded as distinct. No local stock image was available to recompute its digest. |
+| Stock layout and startup anchors | Recovered project record | The issue attributes the findings to the MarelliCal knowledge base dated 2026-09-21 and textbook evidence E-FW-001–005. See the [textbook](TEXTBOOK.md#stock-image-and-startup-evidence) for the reported anchors. The underlying historical evidence and canonical bytes remain unavailable for independent verification. |
+| Internal boot header format | Manufacturer documented | [MPC5565 reference manual](https://www.nxp.com/docs/pcn_attachments/15164_MPC5565RM.pdf), section 4.4.3.5 and section 15.3.2.1.1, documents the boot identifier, VLE flag, candidate silicon addresses, and reset-vector field. |
+| Inventory implementation | Synthetic-tested | Python tests cover page statistics, partial pages, header offsets and flags, truncated and off-slot headers, and rejection by size or hash. |

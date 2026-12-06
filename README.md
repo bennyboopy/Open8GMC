@@ -30,3 +30,19 @@ The root-level `local-inputs/` directory is ignored as a convenience for local
 analysis. Git ignore rules do not enforce access or prevent forced additions.
 Review staged files and keep OEM binaries, EEPROM dumps, VINs, credentials,
 and raw excerpts out of commits.
+
+Python 3.8 or later can inventory a local regular file using only the standard
+library:
+
+```sh
+python3 tools/image_inventory.py local-inputs/image.bin
+python3 tools/image_inventory.py --canonical local-inputs/stock.bin
+python3 -m unittest discover -s tests -p 'test_*.py'
+```
+
+Generic mode prints the byte count, SHA-256, and zero-byte count, FF-byte count,
+and Shannon entropy per 4 KiB file page. The last page may be shorter.
+Canonical mode requires the recorded stock size and hash before it reports
+MPC5565 header candidates. A mismatch returns an error with no JSON report.
+The tool opens the input read-only and prints JSON to standard output. Keep
+reports local unless their metadata has been reviewed for sharing.
