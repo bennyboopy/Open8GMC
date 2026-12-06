@@ -120,8 +120,20 @@ execution context.
 The candidate initial stack pointer is `0x4001_4FF0`, and the startup
 sequence includes a RAM test over the apparent range
 `[0x4001_4000, 0x4001_5000)`. These exceed the MPC5565 documented main
-SRAM limit of `0x4001_3FFF`. Confirm the MMU context, silicon identity, and
-address interpretation before accepting any target memory layout.
+SRAM limit of `0x4001_3FFF`. Both early paths call the MMU helper at file
+offset `0x1D00` before stack setup. That helper loads four MAS words from
+file offset `0x1C30` and installs a valid 4 KiB translation with effective
+and real page bases both at `0x4001_4000`. Thus the decoded entry describes
+an identity mapping for the apparent stack and RAM-test page. The TLB can
+describe addresses regardless of whether silicon backs them. Confirm which
+entry is active at runtime and what the specimen implements before accepting
+a target memory layout. [MPC5565 reference manual, sections 3.3.1.5 and 1.6](https://www.nxp.com/docs/pcn_attachments/15164_MPC5565RM.pdf)
+
+The startup helper at file offset `0x1732` reads and conditionally modifies
+the register at the documented FMPLL synthesizer control address. This
+supports early clock configuration in the stock path. Oscillator frequency,
+resulting clock rates, watchdog setup after BAM, and board driver dependencies
+remain open. [MPC5565 reference manual, FMPLL register map](https://www.nxp.com/docs/pcn_attachments/15164_MPC5565RM.pdf)
 
 | Startup question | Verification still required |
 | --- | --- |
