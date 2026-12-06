@@ -1,0 +1,107 @@
+#include "open8gmc/trigger.h"
+
+#include <assert.h>
+
+static const Open8gmcTriggerConfig config = {
+    .slots = 8, .missing = 2, .cam_tooth = 2, .reference_offset_mdeg = 1000,
+    .firing_order = {1, 3, 4, 2}, .timeout = 500
+};
+
+static void first_gap(Open8gmcTrigger *t, uint64_t *now)
+{
+    open8gmc_trigger_crank(t, *now);
+    *now += 100;
+    open8gmc_trigger_crank(t, *now);
+    *now += 300;
+    open8gmc_trigger_crank(t, *now);
+}
+
+static void revolution(Open8gmcTrigger *t, uint64_t *now, const unsigned int periods[6],
+                       bool cam)
+{
+    for (unsigned int tooth = 1; tooth <= 5; ++tooth) {
+        *now += periods[tooth - 1];
+        open8gmc_trigger_crank(t, *now);
+        if (cam && tooth == 2) {
+            open8gmc_trigger_cam(t, *now);
+        }
+    }
+    *now += periods[5];
+    open8gmc_trigger_crank(t, *now);
+}
+
+static void test_sync_and_loss(void)
+{
+    const unsigned int steady[] = {100, 100, 100, 100, 100, 300};
+    const unsigned int ramp[] = {97, 95, 92, 90, 87, 252};
+    const unsigned int jitter[] = {88, 91, 87, 89, 90, 266};
+    Open8gmcTrigger t;
+    uint64_t now = 0;
+    unsigned int angle;
+
+    assert(open8gmc_trigger_init(&t, config));
+    assert(!open8gmc_trigger_position(&t, &angle));
+    first_gap(&t, &now);
+    assert(t.state == OPEN8GMC_UNSYNCED);
+    revolution(&t, &now, steady, false);
+    assert(t.state == OPEN8GMC_CRANK_ONLY);
+    assert(open8gmc_trigger_position(&t, &angle) && angle == 1000);
+    revolution(&t, &now, ramp, true);
+    assert(t.state == OPEN8GMC_CRANK_ONLY);
+    revolution(&t, &now, jitter, false);
+    revolution(&t, &now, jitter, true);
+    assert(t.state == OPEN8GMC_FULL_SYNC);
+    assert(open8gmc_trigger_position(&t, &angle) && angle == 361000);
+    revolution(&t, &now, jitter, false);
+    assert(open8gmc_trigger_position(&t, &angle) && angle == 1000);
+    revolution(&t, &now, jitter, false);
+    assert(t.state == OPEN8GMC_LOST_SYNC);
+
+    revolution(&t, &now, steady, false);
+    assert(t.state == OPEN8GMC_CRANK_ONLY);
+    open8gmc_trigger_cam(&t, now);
+    assert(t.state == OPEN8GMC_LOST_SYNC);
+    first_gap(&t, &now);
+    revolution(&t, &now, steady, false);
+    open8gmc_trigger_poll(&t, now + config.timeout);
+    assert(t.state == OPEN8GMC_CRANK_ONLY);
+    open8gmc_trigger_poll(&t, now + config.timeout + 1);
+    assert(t.state == OPEN8GMC_LOST_SYNC);
+}
+
+static void test_malformed_edges(void)
+{
+    const unsigned int steady[] = {100, 100, 100, 100, 100, 300};
+    Open8gmcTrigger t;
+    uint64_t now = 0;
+    assert(open8gmc_trigger_init(&t, config));
+    first_gap(&t, &now);
+    revolution(&t, &now, steady, false);
+    open8gmc_trigger_crank(&t, now + 50);
+    assert(t.state == OPEN8GMC_LOST_SYNC);
+
+    now += 1000;
+    first_gap(&t, &now);
+    revolution(&t, &now, steady, false);
+    open8gmc_trigger_crank(&t, now + 200);
+    assert(t.state == OPEN8GMC_LOST_SYNC);
+
+    assert(open8gmc_trigger_init(&t, config));
+    now = UINT64_MAX - 1000;
+    first_gap(&t, &now);
+    open8gmc_trigger_crank(&t, 0);
+    assert(t.state == OPEN8GMC_LOST_SYNC);
+
+    Open8gmcTriggerConfig invalid = config;
+    invalid.firing_order[3] = invalid.firing_order[2];
+    assert(!open8gmc_trigger_init(&t, invalid));
+    open8gmc_trigger_crank(&t, 1);
+    assert(!t.have_edge);
+}
+
+int main(void)
+{
+    test_sync_and_loss();
+    test_malformed_edges();
+    return 0;
+}
