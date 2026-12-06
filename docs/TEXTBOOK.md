@@ -128,12 +128,17 @@ descriptor writes, runtime state, and physical routing remain unverified.
 
 | Item | Recovered observation |
 | --- | --- |
-| Injector candidate objects | 24, 23, 19, 18 (E-INJ-016). The overlap with MultiAir labels 23 and 24 remains unresolved. |
+| Injector descriptor file offsets | `0xD22C0`, `0xD22E8`, `0xD2310`, `0xD2338` (stride `0x28`, E-INJ-004/016). |
+| Injector CPU SRAM object addresses | `0x4000A004`, `0x4000A050`, `0x4000A09C`, `0x4000A0E8` (stride `0x4C`, E-INJ-004/016). Historical number candidates are 24, 23, 19, and 18. Native output assignments remain unverified. |
 | MultiAir Group C | Candidate channels 23–26, pads 137–140, balls F1/E1/E3/D3 (E-MAIR-016/017). |
-| PASS67 descriptor inventory | 12 configured descriptors labeled 5, 6, 9, 10, 11, 12, 13, 14, 23, 24, 25, 26. Reported table base `0x2BBB4` and 16-byte stride. Reported register-address pairs `0xC3FC0400 + 16*n` and four bytes higher, with pad label `n + 114`. Completeness and active ownership are unverified. |
+| PASS67 descriptor inventory | 12 configured descriptors labeled 5, 6, 9, 10, 11, 12, 13, 14, 23, 24, 25, 26. Reported inclusive file range `0x2BBB4`–`0x2BC73` and 16-byte stride. Reported register-address pairs `0xC3FC0400 + 16*n` and four bytes higher, with pad label `n + 114`. Completeness and active ownership are unverified. |
 | Electronic throttle control | Objects 10/11, candidate eMIOS 21/22 and pads 200/201. TLE7209-2R is a comparison device. The fitted H-bridge is unidentified. |
 | Serial EEPROM | Project history reports an M95128 of 16 KiB. The [BitBox compatibility listing](https://www.bitsoftware.com/bitbox/catalog/89) separately lists a 95128 for the 8GMC family. Specimen markings remain unverified. |
 
-Resolve the overlap by tracing descriptor consumers in the canonical image
-through actual register writes and runtime channel state. Then corroborate the
-result with package pin assignments, PCB routing, and driver connections.
+PASS67 includes the overlapping MultiAir Group-C candidates 23 and 24 and
+omits injector candidates 18 and 19. This table alone establishes no ownership.
+Trace stock descriptor fields through their consumers to the native eTPU
+CR/SCR/HSR register addresses, SIU PCR writes, and channel activation paths.
+Corroborate any physical output mapping against package pins, PCB routing, and
+driver connections. Treat logical IDs, native channels, and physical outputs
+as separate identifiers throughout. [RE-005B reconciliation](https://github.com/bennyboopy/Open8GMC/issues/5#issuecomment-7458112498)
