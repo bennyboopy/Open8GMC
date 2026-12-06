@@ -105,6 +105,24 @@ Stock code regions, their addresses, and their VLE attributes still need
 evidence before this decoder can be applied to them. This smoke test covers
 a subset of VLE instructions and leaves the target compiler unqualified.
 
+Local static analysis of the SHA-256-matched image used a VLE-marked ELF
+window with file offsets as disassembly labels. The candidate entry at offset
+`0x734` decodes coherently. It calls the helper at offset `0x15F0`, which
+programs IVPR and several IVORs. Two early paths converge before the initial
+stack setup at offset `0x794`. Both call the helper at offset `0x18CE`,
+which conditionally performs repeated 128-byte stores starting at
+`0x4000_0000`, consistent with an SRAM ECC initialization pass. The branch
+condition, effective address mapping, and execution on the specimen remain
+unverified. The early small-data setup at offset `0x18FE` loads
+`r13=0x4000_F1C4`. The historical r13 anchor may refer to a different
+execution context.
+
+The candidate initial stack pointer is `0x4001_4FF0`, and the startup
+sequence includes a RAM test over the apparent range
+`[0x4001_4000, 0x4001_5000)`. These exceed the MPC5565 documented main
+SRAM limit of `0x4001_3FFF`. Confirm the MMU context, silicon identity, and
+address interpretation before accepting any target memory layout.
+
 | Startup question | Verification still required |
 | --- | --- |
 | Control flow | Check the full header, boot selection order, vector encoding, and file mapping. Decode the first instruction and trace reachable paths from the verified vector. |
