@@ -76,12 +76,33 @@ mapping are still needed to test that claim. The inventory reports candidate
 file offsets and the address encoded in the vector as separate fields.
 [MPC5565 reference manual, sections 4.4.3.5 and 15.3.2.1.1](https://www.nxp.com/docs/pcn_attachments/15164_MPC5565RM.pdf)
 
-The e200z6 supports VLE. The available host GNU objdump 2.44 build lists
-x86-family targets. Qualify a PowerPC decoder by demonstrating correct
-16- and 32-bit VLE instruction decoding and branch targets on known fixtures
-before tracing a canonical image. A qualified decoder and the canonical
-image were unavailable for this review.
-[MPC5565 reference manual, section 3.5](https://www.nxp.com/docs/pcn_attachments/15164_MPC5565RM.pdf)
+The e200z6 supports 16- and 32-bit VLE instructions. Debian's PowerPC
+GNU Binutils 2.44 (package version 2.44-3) decoded both widths and all three
+expected branch targets in a synthetic fixture. Its plain raw binary
+disassembly decoded the same bytes as classic instructions despite
+`-Mvle`. An ELF section explicitly marked VLE supplied the required
+section attribute. [MPC5565 reference manual, section 3.5](https://www.nxp.com/docs/pcn_attachments/15164_MPC5565RM.pdf) ·
+[Debian PowerPC Binutils package](https://packages.debian.org/trixie/binutils-powerpc-linux-gnu)
+
+To reproduce the smoke test, assemble these synthetic bytes in a VLE section:
+
+```asm
+.section .text.vle,"axv",@progbits
+.byte 0x44, 0x00, 0x78, 0x00, 0x00, 0x06, 0xe8, 0xfd, 0x79, 0xff, 0xff, 0xfe
+```
+
+```sh
+powerpc-linux-gnu-as -a32 -mvle -o vle-smoke.o vle-smoke.s
+powerpc-linux-gnu-readelf -SW vle-smoke.o
+powerpc-linux-gnu-objdump -d -Mvle --adjust-vma=0x1000 vle-smoke.o
+```
+
+The section flags should include `AXv`. Expected output is `se_nop` at
+`0x1000`, `e_b 0x1008` at `0x1002`, `se_b 0x1000` at `0x1006`,
+and `e_b 0x1006` at `0x1008`. The synthetic load address is arbitrary.
+Stock code regions, their addresses, and their VLE attributes still need
+evidence before this decoder can be applied to them. This smoke test covers
+a subset of VLE instructions and leaves the target compiler unqualified.
 
 | Startup question | Verification still required |
 | --- | --- |
