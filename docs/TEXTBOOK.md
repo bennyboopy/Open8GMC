@@ -70,9 +70,10 @@ low-address flash blocks for a reset configuration halfword whose low byte
 is `0x5A`. The manual lists silicon address `0x0000_4000` as one of those
 locations and places the reset vector four bytes after the block start.
 The reported `0x015A` would set the VLE flag and leave the BAM watchdog
-enable flag clear. The vector field would need to encode `0x0000_0734`
-to support the historical entry claim. Canonical bytes and the file-to-device
-mapping are still needed to test that claim. The inventory reports candidate
+enable flag clear. Local inspection of the SHA-256-matched 2 MiB image confirmed the reported
+halfword at file offset `0x4000` and vector value `0x0000_0734` at file offset
+`0x4004`. The inventory found one candidate among the six checked offsets.
+The file-to-device mapping and actual boot selection remain unverified. The inventory reports candidate
 file offsets and the address encoded in the vector as separate fields.
 [MPC5565 reference manual, sections 4.4.3.5 and 15.3.2.1.1](https://www.nxp.com/docs/pcn_attachments/15164_MPC5565RM.pdf)
 
@@ -104,6 +105,24 @@ Stock code regions, their addresses, and their VLE attributes still need
 evidence before this decoder can be applied to them. This smoke test covers
 a subset of VLE instructions and leaves the target compiler unqualified.
 
+Local static analysis of the SHA-256-matched image used a VLE-marked ELF
+window with file offsets as disassembly labels. The candidate entry at offset
+`0x734` decodes coherently. It calls the helper at offset `0x15F0`, which
+programs IVPR and several IVORs. Two early paths converge before the initial
+stack setup at offset `0x794`. Both call the helper at offset `0x18CE`,
+which conditionally performs repeated 128-byte stores starting at
+`0x4000_0000`, consistent with an SRAM ECC initialization pass. The branch
+condition, effective address mapping, and execution on the specimen remain
+unverified. The early small-data setup at offset `0x18FE` loads
+`r13=0x4000_F1C4`. The historical r13 anchor may refer to a different
+execution context.
+
+The candidate initial stack pointer is `0x4001_4FF0`, and the startup
+sequence includes a RAM test over the apparent range
+`[0x4001_4000, 0x4001_5000)`. These exceed the MPC5565 documented main
+SRAM limit of `0x4001_3FFF`. Confirm the MMU context, silicon identity, and
+address interpretation before accepting any target memory layout.
+
 | Startup question | Verification still required |
 | --- | --- |
 | Control flow | Check the full header, boot selection order, vector encoding, and file mapping. Decode the first instruction and trace reachable paths from the verified vector. |
@@ -123,8 +142,10 @@ ownership. The host model allocates one exclusive owner per native channel
 [MPC5565 product brief, Table 1 and section 2.6.15](https://www.nxp.com/docs/en/product-brief/MPC5565PB.pdf)
 
 The following anchors were recovered from historical project records cited in
-[RE-004/005](https://github.com/bennyboopy/Open8GMC/issues/5). Their stock
-descriptor writes, runtime state, and physical routing remain unverified.
+[RE-004/005](https://github.com/bennyboopy/Open8GMC/issues/5). A local check of the canonical image confirmed all 12 PASS67 register pairs in
+the reported order. Each pair occurs at byte offsets 4 and 8 within the
+16-byte record. Descriptor consumers, runtime state, and physical routing
+remain unverified.
 
 | Item | Recovered observation |
 | --- | --- |
