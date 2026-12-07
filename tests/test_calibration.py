@@ -1,0 +1,92 @@
+import struct
+import unittest
+from zlib import crc32
+
+from tools.calibration import Document, HEADER, MAX_GENERATION, MockStorage, decode, encode
+
+
+def fixture(generation=1):
+    return Document(generation, {
+        1: (0.01,), 2: (1000, 2000, 3000), 3: (0, 1),
+        4: (-5, 0, 5, -2, 4, 6), 5: (0.3,) * 6, 6: (2,), 7: (-10,), 8: (10,),
+    })
+
+
+def change_payload(image, payload):
+    fields = list(HEADER.unpack_from(image))
+    fields[5:7] = [len(payload), crc32(payload)]
+    header = HEADER.pack(*fields)
+    return header[:-4] + struct.pack("<I", crc32(header[:-4])) + payload
+
+
+class CalibrationTests(unittest.TestCase):
+    def test_roundtrip_crc_and_byte_order(self):
+        self.assertEqual(crc32(b"123456789"), 0xCBF43926)
+        image = encode(fixture(0x0102030405060708))
+        self.assertEqual(image[:20], bytes.fromhex("4f38434c01002000010000000807060504030201"))
+        self.assertEqual(encode(decode(image)), image)
+
+    def test_rejects_header_payload_and_invalid_parameters(self):
+        image = encode(fixture())
+        payload = image[HEADER.size:]
+        for broken in (b"", image[:-1], image + b"x", image[:4] + b"\x02" + image[5:],
+                       image[:20] + b"\xff" * 4 + image[24:],
+                       change_payload(image, payload[:12] + payload),
+                       change_payload(image, payload[12:]),
+                       change_payload(image, payload + b"x"),
+                       change_payload(image, b"\x01\x00\xff\xff" + payload[4:])):
+            with self.subTest(length=len(broken)), self.assertRaises(ValueError):
+                decode(broken)
+        for identifier, value in ((2, (1, 1, 3)), (1, (float("nan"),)), (8, (-20,))):
+            document = fixture()
+            document.values[identifier] = value
+            with self.assertRaises(ValueError):
+                encode(document)
+
+    def test_each_single_bit_error_and_truncation_is_rejected(self):
+        image = encode(fixture())
+        for index in range(len(image)):
+            damaged = bytearray(image)
+            damaged[index] ^= 1
+            with self.assertRaises(ValueError):
+                decode(damaged)
+            with self.assertRaises(ValueError):
+                decode(image[:index])
+
+    def test_interruption_injection_at_every_boundary(self):
+        for stage in ("marker_cleared", "image_written", "readback_verified", "marker_published"):
+            with self.subTest(stage=stage):
+                storage = MockStorage()
+                storage.save(encode(fixture()))
+                def interrupt(actual):
+                    if actual == stage:
+                        raise OSError("power loss")
+                with self.assertRaises(OSError):
+                    storage.save(encode(fixture(2)), interrupt)
+                expected = 2 if stage == "marker_published" else 1
+                self.assertEqual(storage.select()[1].generation, expected)
+                storage.save(encode(fixture(3)))
+                self.assertEqual(storage.select()[1].generation, 3)
+
+    def test_corruption_ambiguity_and_exhaustion(self):
+        storage = MockStorage()
+        self.assertEqual(storage.select(), (None, None))
+        storage.save(encode(fixture()))
+        def damage(stage):
+            if stage == "image_written":
+                storage.slots[1].image = b"torn"
+        with self.assertRaisesRegex(ValueError, "readback"):
+            storage.save(encode(fixture(2)), damage)
+        self.assertEqual(storage.select()[1].generation, 1)
+        storage.slots[1] = storage.slots[0]
+        self.assertEqual(storage.select()[0], 0)
+        alternate = MockStorage()
+        document = fixture()
+        document.values[6] = (3,)
+        alternate.save(encode(document))
+        storage.slots[1] = alternate.slots[0]
+        with self.assertRaisesRegex(ValueError, "conflicting"):
+            storage.select()
+        alternate.save(encode(fixture(MAX_GENERATION)))
+        with self.assertRaisesRegex(ValueError, "exhausted"):
+            alternate.save(encode(fixture(MAX_GENERATION)))
