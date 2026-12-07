@@ -219,8 +219,12 @@ the previous ordinary interval. A second gap with the configured intervening
 tooth count establishes a 360-degree crank reference. A configured cam tooth
 observed twice, two revolutions apart, establishes 720-degree phase with the
 cam-bearing revolution as phase zero. The position API reports the last
-crank edge with the caller's reference offset. Firing order is a validated
-four-cylinder permutation supplied by the caller.
+crank edge with the caller's reference offset, sample age in microseconds,
+and RPM estimated from the previous ordinary tooth period. A 720-degree
+angle is available only when cam phase is valid. Each read enforces age
+and timeout even if the replay caller has yet to poll. Firing order is a
+validated four-cylinder permutation. Cylinder identity and TDC attribution
+remain unavailable pending a verified cylinder reference.
 
 The synthetic decoder uses fixed ratio windows for ordinary and gap intervals.
 This bounds the rate of change and jitter the replay accepts. Duplicate,

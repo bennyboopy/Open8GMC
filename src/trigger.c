@@ -108,17 +108,28 @@ void open8gmc_trigger_cam(Open8gmcTrigger *t, uint64_t timestamp)
     t->revolutions_since_cam = 0;
 }
 
-bool open8gmc_trigger_position(const Open8gmcTrigger *t, unsigned int *mdeg)
+bool open8gmc_trigger_position(const Open8gmcTrigger *t,
+                              uint64_t now_us, uint64_t max_age_us,
+                              Open8gmcEnginePosition *position)
 {
-    if (!mdeg || (t->state != OPEN8GMC_CRANK_ONLY && t->state != OPEN8GMC_FULL_SYNC)) {
+    if (!position || (t->state != OPEN8GMC_CRANK_ONLY && t->state != OPEN8GMC_FULL_SYNC) ||
+        now_us < t->last_edge || (t->have_cam && now_us < t->last_cam) ||
+        now_us - t->last_edge > max_age_us ||
+        now_us - t->last_edge > t->config.timeout) {
         return false;
     }
-    unsigned int angle = t->tooth * 360000u / t->config.slots;
-    if (t->state == OPEN8GMC_FULL_SYNC) {
-        angle += (t->revolutions_since_cam % 2) * 360000u;
-        *mdeg = (angle + t->config.reference_offset_mdeg) % 720000u;
-    } else {
-        *mdeg = (angle + t->config.reference_offset_mdeg) % 360000u;
-    }
+    unsigned int angle = t->tooth * 360000u / t->config.slots +
+                         t->config.reference_offset_mdeg;
+    bool phase_valid = t->state == OPEN8GMC_FULL_SYNC;
+    *position = (Open8gmcEnginePosition){
+        .timestamp_us = t->last_edge,
+        .age_us = now_us - t->last_edge,
+        .rpm = 60000000.0 / ((double)t->previous_period * t->config.slots),
+        .crank_mdeg = angle % 360000u,
+        .cycle_mdeg = phase_valid
+            ? (angle + (t->revolutions_since_cam % 2) * 360000u) % 720000u
+            : 0,
+        .phase_valid = phase_valid
+    };
     return true;
 }

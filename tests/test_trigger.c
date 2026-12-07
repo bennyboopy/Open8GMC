@@ -23,7 +23,7 @@ static void revolution(Open8gmcTrigger *t, uint64_t *now, const unsigned int per
         *now += periods[tooth - 1];
         open8gmc_trigger_crank(t, *now);
         if (cam && tooth == 2) {
-            open8gmc_trigger_cam(t, *now);
+            open8gmc_trigger_cam(t, *now + 10);
         }
     }
     *now += periods[5];
@@ -37,23 +37,29 @@ static void test_sync_and_loss(void)
     const unsigned int jitter[] = {88, 91, 87, 89, 90, 266};
     Open8gmcTrigger t;
     uint64_t now = 0;
-    unsigned int angle;
+    Open8gmcEnginePosition position;
 
     assert(open8gmc_trigger_init(&t, config));
-    assert(!open8gmc_trigger_position(&t, &angle));
+    assert(!open8gmc_trigger_position(&t, now, 25, &position));
     first_gap(&t, &now);
     assert(t.state == OPEN8GMC_UNSYNCED);
     revolution(&t, &now, steady, false);
     assert(t.state == OPEN8GMC_CRANK_ONLY);
-    assert(open8gmc_trigger_position(&t, &angle) && angle == 1000);
+    assert(open8gmc_trigger_position(&t, now, 25, &position) && position.crank_mdeg == 1000);
+    assert(!position.phase_valid && position.rpm == 75000.0);
+    assert(open8gmc_trigger_position(&t, now + 25, 25, &position));
+    assert(position.timestamp_us == now && position.age_us == 25);
+    assert(!open8gmc_trigger_position(&t, now + 26, 25, &position));
+    assert(!open8gmc_trigger_position(&t, now + 501, 1000, &position));
+    assert(!open8gmc_trigger_position(&t, now - 1, 25, &position));
     revolution(&t, &now, ramp, true);
     assert(t.state == OPEN8GMC_CRANK_ONLY);
     revolution(&t, &now, jitter, false);
     revolution(&t, &now, jitter, true);
     assert(t.state == OPEN8GMC_FULL_SYNC);
-    assert(open8gmc_trigger_position(&t, &angle) && angle == 361000);
+    assert(open8gmc_trigger_position(&t, now, 25, &position) && position.phase_valid && position.cycle_mdeg == 361000);
     revolution(&t, &now, jitter, false);
-    assert(open8gmc_trigger_position(&t, &angle) && angle == 1000);
+    assert(open8gmc_trigger_position(&t, now, 25, &position) && position.crank_mdeg == 1000);
     revolution(&t, &now, jitter, false);
     assert(t.state == OPEN8GMC_LOST_SYNC);
 
@@ -99,9 +105,47 @@ static void test_malformed_edges(void)
     assert(!t.have_edge);
 }
 
+static void test_sixty_minus_two(void)
+{
+    Open8gmcTriggerConfig wheel = config;
+    wheel.slots = 60;
+    Open8gmcTrigger t;
+    uint64_t now = 0;
+    assert(open8gmc_trigger_init(&t, wheel));
+    first_gap(&t, &now);
+    for (unsigned int tooth = 1; tooth < 58; ++tooth) {
+        now += 100;
+        open8gmc_trigger_crank(&t, now);
+    }
+    now += 300;
+    open8gmc_trigger_crank(&t, now);
+    assert(t.state == OPEN8GMC_CRANK_ONLY);
+    Open8gmcEnginePosition position;
+    assert(open8gmc_trigger_position(&t, now, 25, &position));
+    assert(position.rpm == 10000.0 && !position.phase_valid);
+
+    /* A cam event on the right tooth in consecutive revolutions is wrong-cycle. */
+    for (unsigned int rev = 0; rev < 2; ++rev) {
+        for (unsigned int tooth = 1; tooth < 58; ++tooth) {
+            now += 100;
+            open8gmc_trigger_crank(&t, now);
+            if (tooth == wheel.cam_tooth) {
+                open8gmc_trigger_cam(&t, now + 10);
+                if (rev == 1) {
+                    assert(t.state == OPEN8GMC_LOST_SYNC);
+                    return;
+                }
+            }
+        }
+        now += 300;
+        open8gmc_trigger_crank(&t, now);
+    }
+}
+
 int main(void)
 {
     test_sync_and_loss();
     test_malformed_edges();
+    test_sixty_minus_two();
     return 0;
 }

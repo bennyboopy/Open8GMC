@@ -17,7 +17,7 @@ typedef struct {
     unsigned int cam_tooth;
     unsigned int reference_offset_mdeg;
     unsigned int firing_order[4];
-    uint64_t timeout;
+    uint64_t timeout; /* Microseconds. */
 } Open8gmcTriggerConfig;
 
 typedef struct {
@@ -39,7 +39,20 @@ void open8gmc_trigger_crank(Open8gmcTrigger *trigger, uint64_t timestamp);
 void open8gmc_trigger_cam(Open8gmcTrigger *trigger, uint64_t timestamp);
 void open8gmc_trigger_poll(Open8gmcTrigger *trigger, uint64_t now);
 
-/* Report position at the last crank edge in the applicable 360/720-degree cycle. */
-bool open8gmc_trigger_position(const Open8gmcTrigger *trigger, unsigned int *mdeg);
+typedef struct {
+    uint64_t timestamp_us;
+    uint64_t age_us;
+    double rpm;
+    unsigned int crank_mdeg;
+    unsigned int cycle_mdeg;
+    bool phase_valid;
+} Open8gmcEnginePosition;
+
+/* All input timestamps are monotonic microseconds. A valid result includes
+ * 360-degree crank angle and speed. Cycle angle requires phase_valid.
+ * Cylinder identity is unavailable. */
+bool open8gmc_trigger_position(const Open8gmcTrigger *trigger,
+                              uint64_t now_us, uint64_t max_age_us,
+                              Open8gmcEnginePosition *position);
 
 #endif
