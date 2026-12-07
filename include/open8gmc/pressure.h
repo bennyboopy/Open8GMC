@@ -56,17 +56,18 @@ typedef struct {
     Open8gmcPressureStatus status;
     uint64_t timestamp_ms;
     double millivolts;
-    double absolute_pa;
+    double absolute_pa; /* Fractional Pa in the host model. */
 } Open8gmcPressureReading;
 
-/* Use one monotonic clock for samples and now_ms. Future timestamps are stale. */
+/* Use one monotonic millisecond clock without wrap. Future timestamps are stale. */
 Open8gmcPressureReading open8gmc_pressure_read(
     Open8gmcPressureHal hal, Open8gmcPressureSensor sensor,
     Open8gmcPressureCalibration calibration, uint64_t now_ms, uint64_t max_age_ms);
 
-/* Recheck both ages and require unsaturated readings before computing lhs - rhs. */
+/* Require fresh, unsaturated readings within max_skew_ms before computing lhs - rhs. */
 bool open8gmc_pressure_difference(
     Open8gmcPressureReading lhs, Open8gmcPressureReading rhs,
-    uint64_t now_ms, uint64_t max_age_ms, double *difference_pa);
+    uint64_t now_ms, uint64_t max_age_ms, uint64_t max_skew_ms,
+    double *difference_pa);
 
 #endif

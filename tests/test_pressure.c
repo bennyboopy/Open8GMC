@@ -17,6 +17,13 @@ static bool read_mock(void *context, Open8gmcPressureSensor sensor,
     return true;
 }
 
+static bool reject_sample(void *context, Open8gmcPressureSensor sensor,
+                          Open8gmcPressureSample *sample)
+{
+    read_mock(context, sensor, sample);
+    return false;
+}
+
 int main(void)
 {
     Open8gmcPressureSample samples[OPEN8GMC_PRESSURE_SENSOR_COUNT] = {
@@ -34,12 +41,13 @@ int main(void)
     assert(map.millivolts == 250 && tip.millivolts == 2500 && baro.millivolts == 4750);
 
     double gauge;
-    assert(open8gmc_pressure_difference(map, baro, 110, 10, &gauge));
+    assert(open8gmc_pressure_difference(map, baro, 110, 10, 1, &gauge));
     assert(gauge == -280000);
-    assert(!open8gmc_pressure_difference(map, baro, 111, 10, &gauge));
+    assert(!open8gmc_pressure_difference(map, baro, 110, 10, 0, &gauge));
+    assert(!open8gmc_pressure_difference(map, baro, 111, 10, 1, &gauge));
     assert(gauge == -280000);
     map.absolute_pa = NAN;
-    assert(!open8gmc_pressure_difference(map, baro, 110, 10, &gauge));
+    assert(!open8gmc_pressure_difference(map, baro, 110, 10, 1, &gauge));
 
     assert(open8gmc_pressure_read(hal, OPEN8GMC_MAP, calibration, 99, 10).status ==
            OPEN8GMC_PRESSURE_STALE);
@@ -57,8 +65,18 @@ int main(void)
     samples[OPEN8GMC_MAP].count = 100;
     map = open8gmc_pressure_read(hal, OPEN8GMC_MAP, calibration, 110, 10);
     assert(map.status == OPEN8GMC_PRESSURE_SATURATED && map.absolute_pa == 20000);
-    assert(!open8gmc_pressure_difference(map, baro, 110, 10, &gauge));
+    assert(!open8gmc_pressure_difference(map, baro, 110, 10, 1, &gauge));
 
+    samples[OPEN8GMC_MAP].count = 4900;
+    map = open8gmc_pressure_read(hal, OPEN8GMC_MAP, calibration, 110, 10);
+    assert(map.status == OPEN8GMC_PRESSURE_SATURATED && map.absolute_pa == 300000);
+    samples[OPEN8GMC_MAP].count = 4901;
+    assert(open8gmc_pressure_read(hal, OPEN8GMC_MAP, calibration, 110, 10).status ==
+           OPEN8GMC_PRESSURE_ELECTRICAL_RANGE);
+    hal.read = reject_sample;
+    assert(open8gmc_pressure_read(hal, OPEN8GMC_TIP, calibration, 110, 10).status ==
+           OPEN8GMC_PRESSURE_NO_SAMPLE);
+    hal.read = read_mock;
     samples[OPEN8GMC_MAP].valid = false;
     assert(open8gmc_pressure_read(hal, OPEN8GMC_MAP, calibration, 110, 10).status ==
            OPEN8GMC_PRESSURE_NO_SAMPLE);
