@@ -364,4 +364,8 @@ Studio uses the shared codec for load, edit validation, and Save As.
 The editor keeps the last validated document on parse or edit failure.
 Save As validates before writing and flushes a same-directory temporary
 file before atomic replacement. The document baseline updates only after
-replacement succeeds. The editor preserves the file generation.
+replacement succeeds. Atomic replacement is a host filesystem operation
+with platform-specific crash durability. Edits and Save As preserve the file's
+generation metadata. Two edited files can therefore share a generation.
+They are file revisions and require explicit staging against the mock store's
+committed generation before either can be saved to storage.
