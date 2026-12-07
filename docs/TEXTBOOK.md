@@ -352,3 +352,9 @@ and image CRC. Selection requires a complete valid image and marker.
 The highest committed generation wins. Conflicting equal generations are
 ambiguous. Exhaustion blocks further updates. These are simulated write
 boundaries. Activation and target storage geometry remain separate.
+
+Studio uses the shared codec for load, edit validation, and Save As.
+The editor keeps the last validated document on parse or edit failure.
+Save As validates before writing and flushes a same-directory temporary
+file before atomic replacement. The document baseline updates only after
+replacement succeeds. The editor preserves the file generation.

@@ -75,3 +75,12 @@ byte. Only positions present in both successive payloads contribute to the
 mask. Optional `--expected-period-us` flags gaps exceeding a supplied
 reference. A gap alone cannot establish why a frame is absent.
 `--timeout-us` measures age at the last timestamp in the capture.
+
+## Open8GMC Studio
+
+Run `py -3 -m tools.studio` on Windows or `python3 -m tools.studio` on Linux
+from the repository root with Python 3.8 or newer and Tkinter installed.
+Open a schema 1 `.o8cal` file and double-click a value to edit it. Asterisks
+mark changes from the loaded or last saved baseline. Use Undo for the last
+change and Save As for a local atomic replacement. Studio works with offline
+calibration files, with no hardware connection or dashboard in this version.
