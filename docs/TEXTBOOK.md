@@ -312,3 +312,20 @@ Validate with dynamometer measurements across RPM, load, valve mode, fuel,
 spark and temperatures. Compare flywheel torque with an independent
 measurement and correlate decoded OEM reported torque separately. Track
 transient inertia and converter effects separately from mean torque.
+
+## Host electronic throttle supervision
+
+The host model normalizes APP1/2 and TPS1/2 independently, including reversed
+transfer directions, then checks electrical limits, age, skew, and agreement.
+Pedal demand is reported separately from the supplied permitted target.
+A bounded slew and PI controller drives a synthetic first-order position
+update with anti-windup. Loss of a required sample during tracking, sensor
+disagreement, tracking error, invalid timestep, driver fault or reset
+invalidates simulated effort and requests the firmware safe state. The
+latched supervisor has no restart transition.
+
+Disable confirmation describes the backend; spring-rest position and an
+independent shutdown path require measurement. Paired inputs can agree
+during common reference or ground failures. Historical eMIOS objects
+10/11, channels 21/22 and pads 200/201 remain candidate motor attribution.
+The fitted bridge is unknown. [RE-012](https://github.com/bennyboopy/Open8GMC/issues/16)

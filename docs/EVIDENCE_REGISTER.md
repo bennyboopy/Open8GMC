@@ -86,3 +86,11 @@ The historical ignition-dependent reference and loss anchors are
 represent torque loss quantities. The independent host estimator uses
 synthetic tables and analytical tests. OEM static torque semantics and
 specimen flywheel measurements remain open. [RE-011](https://github.com/bennyboopy/Open8GMC/issues/15)
+
+## RE-012
+
+The host supervisor tests scaled and opposed sensors, plausibility faults,
+timing, saturation, tracking, reset and driver failure using synthetic inputs.
+Historical actuator attribution and APP/TPS behavior are discussed in
+[RE-012](https://github.com/bennyboopy/Open8GMC/issues/16). Physical transfer
+curves and the bridge identity remain unverified.
