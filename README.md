@@ -44,6 +44,7 @@ python3 -m unittest discover -s tests -p 'test_*.py'
 Generic mode prints the byte count, SHA-256, and zero-byte count, FF-byte count,
 and Shannon entropy per 4 KiB file page. The last page may be shorter.
 Canonical mode requires the recorded stock size and hash before it reports
-MPC5565 header candidates. A mismatch returns an error with no JSON report.
+MPC5565 header candidates. The report lists every matching slot. Actual boot
+selection depends on the ECU boot configuration and mapped memory. A mismatch returns an error with no JSON report.
 The tool opens the input read-only and prints JSON to standard output. Keep
 reports local unless their metadata has been reviewed for sharing.
