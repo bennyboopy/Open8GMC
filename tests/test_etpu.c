@@ -27,5 +27,14 @@ int main(void)
     assert(open8gmc_etpu_allocate(&resources, second) == OPEN8GMC_ETPU_ALLOCATED);
     assert(resources.channels[0].allocated);
     assert(resources.channels[0].logical_event_id == 0);
+    first.native_channel = 30;
+    assert(open8gmc_etpu_allocate(&resources, first) == OPEN8GMC_ETPU_ALLOCATED);
+    second.native_channel = 30;
+    assert(open8gmc_etpu_allocate(&resources, second) == OPEN8GMC_ETPU_CONFLICT);
+    for (unsigned int channel = 0; channel < OPEN8GMC_ETPU_CHANNEL_COUNT; ++channel) {
+        const Open8gmcEtpuOwner owner = resources.channels[channel];
+        assert(owner.allocated == (channel == 0 || channel >= 30));
+        assert(owner.logical_event_id == (channel >= 30 ? 1000u : 0u));
+    }
     return 0;
 }
