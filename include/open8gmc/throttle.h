@@ -36,8 +36,14 @@ typedef struct {
     Open8gmcThrottleState state;
     double pedal, target, effort, plant_position, integral;
     bool effort_valid;
+    bool have_step;
+    uint64_t last_step_us;
 } Open8gmcThrottle;
 
+/* Zero-initialize state and initialize firmware before serialized calls.
+ * The firmware fault latch and disable confirmation take precedence.
+ * After the first call, dt_s must match the elapsed monotonic microseconds
+ * within half a microsecond. Reinitialization is explicit. */
 void open8gmc_throttle_step(Open8gmcThrottle *state, Open8gmcFirmware *firmware,
                             Open8gmcThrottleConfig config, Open8gmcThrottleInput input);
 
