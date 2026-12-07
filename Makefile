@@ -1,6 +1,6 @@
 CFLAGS ?= -O2 -g
 TEST_FLAGS = -std=c11 -Wall -Wextra -Wpedantic -Werror -UNDEBUG
-TEST_BINARIES = build/test_firmware build/test_etpu build/test_pressure build/test_trigger
+TEST_BINARIES = build/test_firmware build/test_etpu build/test_pressure build/test_trigger build/test_engine_math
 
 .PHONY: all test clean
 all: $(TEST_BINARIES)
@@ -10,6 +10,7 @@ test: $(TEST_BINARIES)
 	./build/test_etpu
 	./build/test_pressure
 	./build/test_trigger
+	./build/test_engine_math
 
 build/test_firmware: src/firmware.c tests/test_firmware.c include/open8gmc/firmware.h Makefile
 build/test_etpu: src/etpu.c tests/test_etpu.c include/open8gmc/etpu.h Makefile
@@ -17,6 +18,9 @@ build/test_etpu: src/etpu.c tests/test_etpu.c include/open8gmc/etpu.h Makefile
 build/test_pressure: src/pressure.c tests/test_pressure.c include/open8gmc/pressure.h Makefile
 
 build/test_trigger: src/trigger.c tests/test_trigger.c include/open8gmc/trigger.h Makefile
+
+build/test_engine_math: LDLIBS += -lm
+build/test_engine_math: src/engine_math.c tests/test_engine_math.c include/open8gmc/engine_math.h Makefile
 
 $(TEST_BINARIES):
 	mkdir -p build
