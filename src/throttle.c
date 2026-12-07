@@ -45,10 +45,20 @@ static void inhibit(Open8gmcThrottle *s, Open8gmcFirmware *fw, bool latch)
 void open8gmc_throttle_step(Open8gmcThrottle *s, Open8gmcFirmware *fw,
                             Open8gmcThrottleConfig c, Open8gmcThrottleInput in)
 {
-    if (s->state == OPEN8GMC_THROTTLE_LATCHED || in.reset || in.driver_fault) {
+    if (s->state == OPEN8GMC_THROTTLE_LATCHED || in.reset || in.driver_fault ||
+        fw->faults != OPEN8GMC_FAULT_NONE || !fw->outputs_confirmed_disabled) {
         inhibit(s, fw, true);
         return;
     }
+    if (!isfinite(c.max_step_s) || !in_range(in.dt_s, 0, c.max_step_s) || in.dt_s == 0 ||
+        (s->have_step && (in.now_us <= s->last_step_us ||
+                          fabs(in.dt_s - (double)(in.now_us - s->last_step_us) / 1000000.0)
+                              > 0.0000005))) {
+        inhibit(s, fw, true);
+        return;
+    }
+    s->have_step = true;
+    s->last_step_us = in.now_us;
     if (!in.target_valid) {
         inhibit(s, fw, s->state == OPEN8GMC_THROTTLE_TRACKING);
         return;
@@ -73,7 +83,6 @@ void open8gmc_throttle_step(Open8gmcThrottle *s, Open8gmcFirmware *fw,
     if (latest - earliest > c.max_skew_us ||
         !in_range(c.agreement, 0, 1) || !in_range(c.tracking_error, 0, 1) ||
         fabs(ratio[0] - ratio[1]) > c.agreement || fabs(ratio[2] - ratio[3]) > c.agreement ||
-        !isfinite(c.max_step_s) || !in_range(in.dt_s, 0, c.max_step_s) || in.dt_s == 0 ||
         !in_range(in.permitted_target, 0, 1) || !isfinite(c.slew_per_s) || c.slew_per_s <= 0 ||
         !isfinite(c.plant_rate_per_s) || c.plant_rate_per_s <= 0 ||
         !isfinite(c.kp) || c.kp < 0 || !isfinite(c.ki) || c.ki < 0) {
