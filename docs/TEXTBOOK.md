@@ -127,7 +127,17 @@ and real page bases both at `0x4001_4000`. Thus the decoded entry describes
 an identity mapping for the apparent stack and RAM-test page. The TLB can
 describe addresses regardless of whether silicon backs them. Confirm which
 entry is active at runtime and what the specimen implements before accepting
-a target memory layout. [MPC5565 reference manual, sections 3.3.1.5 and 1.6](https://www.nxp.com/docs/pcn_attachments/15164_MPC5565RM.pdf)
+a target memory layout.
+
+Both early paths also call the cache helper at file offset `0x1910` before
+loading the stack pointer. It updates L1CSR0 (SPR 1010), then applies
+`dcbz` and `dcbtls` to 128 successive 32-byte lines starting at
+`0x4001_4000`. A separate helper uses the effective page base from TLB
+entry 10 to unlock and invalidate lines before the common setup. Taken
+together, the decoded cache operations and the later stack and RAM test are
+consistent with using locked cache as a 4 KiB startup workspace. Cache
+behavior and runtime reachability on the specimen remain unverified.
+[MPC5565 reference manual, sections 3.3.1.5 and 3.3.2](https://www.nxp.com/docs/pcn_attachments/15164_MPC5565RM.pdf)
 
 The startup helper at file offset `0x1732` reads and conditionally modifies
 the register at the documented FMPLL synthesizer control address. This
