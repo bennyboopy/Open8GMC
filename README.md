@@ -107,3 +107,11 @@ relocatable objects and a manifest. Missing tools and unsupported target
 flags fail explicitly. Inspect the recorded relocations, disassembly,
 calling convention, stack and small-data usage, and runtime helper
 dependencies before accepting the ABI or multilib.
+
+The probe requires explicit embedded EABI and either soft float or SPE hard
+float with a single explicit GPR-float width. Select only flags documented
+for the installed release. GCC must resolve the same assembler file as the
+selected tool prefix. Each nonempty executable ELF section must carry the
+VLE flag and decode completely. The manifest records SHA-256 hashes for the
+tools and generated objects as well as inputs. An actual compiler run and
+manual ABI review remain part of qualification.
