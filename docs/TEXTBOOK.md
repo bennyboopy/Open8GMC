@@ -358,3 +358,16 @@ The editor keeps the last validated document on parse or edit failure.
 Save As validates before writing and flushes a same-directory temporary
 file before atomic replacement. The document baseline updates only after
 replacement succeeds. The editor preserves the file generation.
+
+## Object-only toolchain qualification
+
+The proposed S32 Design Studio Power Architecture toolchain documents
+e200z6 VLE support. Compiler support and official MPC55xx device support
+are separate. Qualification requires actual candidate objects and review
+of compiler and assembler options, emitted instructions, data layout,
+floating-point policy, and runtime helpers. The optional probe records
+exact commands, tools, source hashes, multilib, symbol and relocation
+information, and disassembly. Generic Clang Book E output is insufficient
+for VLE. Neither NXP compiler execution nor runtime/ABI qualification has
+been completed. [NXP release notes](https://www.nxp.com/docs/en/release-note/S32DS-POWER-v1-2-RN.pdf) ·
+[RE-016](https://github.com/bennyboopy/Open8GMC/issues/21)

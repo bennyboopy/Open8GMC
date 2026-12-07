@@ -84,3 +84,26 @@ Open a schema 1 `.o8cal` file and double-click a value to edit it. Asterisks
 mark changes from the loaded or last saved baseline. Use Undo for the last
 change and Save As for a local atomic replacement. Studio works with offline
 calibration files, with no hardware connection or dashboard in this version.
+
+## Optional VLE object probes
+
+Set the tool directory and ABI arguments for a locally installed candidate
+compiler. The example is a soft-float ABI probe, subject to confirmation
+against the selected compiler release.
+
+```sh
+make qualify-vle VLE_TOOL_DIR=/path/to/bin VLE_ABI_ARGS="--abi-flag=-mabi=eabi --abi-flag=-msoft-float"
+```
+
+On Windows with Python and the candidate tools installed:
+
+```powershell
+py -3 tools/vle_qualify.py --tool-dir "C:\toolchain\bin" --abi-flag=-mabi=eabi --abi-flag=-msoft-float
+```
+
+Use `--prefix` or `VLE_PREFIX` if the installed tool names differ.
+The output directory defaults to `build/vle-probes` and contains only
+relocatable objects and a manifest. Missing tools and unsupported target
+flags fail explicitly. Inspect the recorded relocations, disassembly,
+calling convention, stack and small-data usage, and runtime helper
+dependencies before accepting the ABI or multilib.

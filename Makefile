@@ -1,4 +1,5 @@
 CFLAGS ?= -O2 -g
+VLE_PREFIX ?= powerpc-eabivle-
 TEST_FLAGS = -std=c11 -Wall -Wextra -Wpedantic -Werror -UNDEBUG
 TEST_BINARIES = build/test_firmware build/test_etpu build/test_pressure build/test_trigger build/test_engine_math build/test_torque build/test_throttle
 
@@ -36,3 +37,7 @@ $(TEST_BINARIES):
 
 clean:
 	rm -f $(TEST_BINARIES)
+
+.PHONY: qualify-vle
+qualify-vle:
+	python3 tools/vle_qualify.py --tool-dir "$(VLE_TOOL_DIR)" --prefix "$(VLE_PREFIX)" $(VLE_ABI_ARGS)

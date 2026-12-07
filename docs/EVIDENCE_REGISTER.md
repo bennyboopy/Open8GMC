@@ -102,3 +102,10 @@ with canonical encoding, CRC check vector, corrupted or truncated images,
 invalid parameters, write interruption, conflicting generations and
 generation exhaustion. No physical flash or EEPROM evidence was used.
 [RE-013](https://github.com/bennyboopy/Open8GMC/issues/18)
+
+## RE-016
+
+Probe sources are independently authored. Tests cover missing-tool failure,
+ELF validation and VLE recognition. The NXP toolchain remains unavailable in
+this runtime, so no compiler-produced ECU object has been accepted.
+[RE-016](https://github.com/bennyboopy/Open8GMC/issues/21)
