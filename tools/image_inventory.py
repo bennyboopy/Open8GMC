@@ -12,6 +12,8 @@ CANONICAL_SIZE = 2 * 1024 * 1024
 CANONICAL_SHA256 = "5539154b80049ac1b288bcb9f6d00299304cb7c2ca2650397fb864a2fafef0bb"
 # MPC5565 RM table 15-4. Treat these addresses as candidate file offsets
 # under the unverified assumption of a contiguous flash read starting at zero.
+# RM Figure 4-3 numbers the halfword from the MSB. WTE bit 5 = 0x0400,
+# VLE bit 7 = 0x0100, and the low byte is the boot identifier.
 LAS_OFFSETS = (0x0, 0x4000, 0x10000, 0x1C000, 0x20000, 0x30000)
 
 
