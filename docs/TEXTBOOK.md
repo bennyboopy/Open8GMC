@@ -345,7 +345,7 @@ CRC provides accidental integrity checking.
 
 Schema 1 is a synthetic host schema. Its payload contains ascending u16
 parameter IDs, u16 element counts, and little-endian binary64 values.
-Dimensions and units come from the shared schema. Tables store the final
+Dimensions and units come from the shared schema. Document values are immutable snapshots. Tables store the final
 axis contiguously. All records are mandatory. The decoder caps payload at
 4096 bytes and rejects incompatible IDs, order, dimensions and values.
 Spark bounds constrain every base-spark cell.
@@ -354,5 +354,8 @@ The mock store stages a validated image into the inactive slot, verifies
 readback, and publishes a separate 16-byte O8CM marker with the generation
 and image CRC. Selection requires a complete valid image and marker.
 The highest committed generation wins. Conflicting equal generations are
-ambiguous. Exhaustion blocks further updates. These are simulated write
+ambiguous. Exhaustion blocks further updates. Stage an edited document explicitly against the
+current committed generation. Save rechecks advancement, so a staged image
+cannot overwrite a newer or equal generation. If the commit result is
+unknown, reselect storage before retrying. These are simulated write
 boundaries. Activation and target storage geometry remain separate.

@@ -38,8 +38,7 @@ class CalibrationTests(unittest.TestCase):
             with self.subTest(length=len(broken)), self.assertRaises(ValueError):
                 decode(broken)
         for identifier, value in ((2, (1, 1, 3)), (1, (float("nan"),)), (8, (-20,))):
-            document = fixture()
-            document.values[identifier] = value
+            document = Document(1, {**fixture().values, identifier: value})
             with self.assertRaises(ValueError):
                 encode(document)
 
@@ -68,6 +67,39 @@ class CalibrationTests(unittest.TestCase):
                 storage.save(encode(fixture(3)))
                 self.assertEqual(storage.select()[1].generation, 3)
 
+    def test_snapshot_copies_nested_values(self):
+        values = {**fixture().values, 6: [2]}
+        document = Document(1, values)
+        values[6][0] = 3
+        self.assertEqual(document.values[6], (2,))
+        with self.assertRaises(TypeError):
+            document.values[6] = (3,)
+
+    def test_torn_writes_and_unknown_commit_outcome(self):
+        storage = MockStorage()
+        storage.save(encode(fixture()))
+        next_image = encode(fixture(2))
+        for field in ("image", "marker"):
+            def interrupt(stage):
+                expected = "image_written" if field == "image" else "marker_published"
+                if stage == expected:
+                    slot = storage.slots[1]
+                    value = getattr(slot, field)
+                    setattr(slot, field, value[:len(value) // 2])
+                    raise OSError("interrupted write")
+            with self.assertRaises(OSError):
+                storage.save(next_image, interrupt)
+            self.assertEqual(storage.select()[1].generation, 1)
+
+        def lost_result(stage):
+            if stage == "marker_published":
+                raise OSError("lost result")
+        with self.assertRaises(OSError):
+            storage.save(next_image, lost_result)
+        self.assertEqual(storage.select()[1], decode(next_image))
+        with self.assertRaisesRegex(ValueError, "did not advance"):
+            storage.save(next_image)
+
     def test_corruption_ambiguity_and_exhaustion(self):
         storage = MockStorage()
         self.assertEqual(storage.select(), (None, None))
@@ -81,8 +113,7 @@ class CalibrationTests(unittest.TestCase):
         storage.slots[1] = storage.slots[0]
         self.assertEqual(storage.select()[0], 0)
         alternate = MockStorage()
-        document = fixture()
-        document.values[6] = (3,)
+        document = Document(1, {**fixture().values, 6: (3,)})
         alternate.save(encode(document))
         storage.slots[1] = alternate.slots[0]
         with self.assertRaisesRegex(ValueError, "conflicting"):
