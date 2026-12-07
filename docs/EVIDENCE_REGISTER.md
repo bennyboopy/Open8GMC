@@ -78,3 +78,11 @@ stoichiometry and lambda, differential pressure, fuel cut, invalid inputs,
 and infeasible windows. Historical MM8GMC calculation anchors are recorded
 in [RE-010](https://github.com/bennyboopy/Open8GMC/issues/14). No production
 calibration or specimen validation was available.
+
+## RE-011
+
+The historical ignition-dependent reference and loss anchors are
+`0x1CAAF8`, `0x1CA60A`, and `0x1CAAD8`. The six historical RAM labels
+represent torque loss quantities. The independent host estimator uses
+synthetic tables and analytical tests. OEM static torque semantics and
+specimen flywheel measurements remain open. [RE-011](https://github.com/bennyboopy/Open8GMC/issues/15)
