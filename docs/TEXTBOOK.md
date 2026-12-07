@@ -194,7 +194,11 @@ converter uses configured ADC full scale and reference voltage, then
 interpolates absolute pressure in pascals between two calibration points.
 Electrical limits reject invalid input. Electrically valid readings beyond
 the calibration endpoints are marked saturated. Pressure differences require
-two fresh, unsaturated readings. Future timestamps are rejected, including
+two fresh, unsaturated readings within the caller's maximum skew. The host
+model retains fractional pascals in double precision. A target integer-Pa
+interface requires an explicit rounding and overflow policy with boundary
+tests before integration. The host requires a single monotonic millisecond
+clock without wrap. Future timestamps are rejected, including
 after clock resets or wrap. The 250–4750 mV and 20–300 kPa test calibration is
 synthetic.
 

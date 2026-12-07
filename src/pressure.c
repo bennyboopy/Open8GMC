@@ -65,7 +65,8 @@ Open8gmcPressureReading open8gmc_pressure_read(
 
 bool open8gmc_pressure_difference(
     Open8gmcPressureReading lhs, Open8gmcPressureReading rhs,
-    uint64_t now_ms, uint64_t max_age_ms, double *difference_pa)
+    uint64_t now_ms, uint64_t max_age_ms, uint64_t max_skew_ms,
+    double *difference_pa)
 {
     if (difference_pa == NULL ||
         lhs.status != OPEN8GMC_PRESSURE_OK || rhs.status != OPEN8GMC_PRESSURE_OK ||
@@ -73,6 +74,14 @@ bool open8gmc_pressure_difference(
         !fresh(rhs.timestamp_ms, now_ms, max_age_ms) ||
         !(lhs.absolute_pa >= 0 && lhs.absolute_pa <= UINT32_MAX) ||
         !(rhs.absolute_pa >= 0 && rhs.absolute_pa <= UINT32_MAX)) {
+        return false;
+    }
+
+    uint64_t newer = lhs.timestamp_ms >= rhs.timestamp_ms
+        ? lhs.timestamp_ms : rhs.timestamp_ms;
+    uint64_t older = lhs.timestamp_ms >= rhs.timestamp_ms
+        ? rhs.timestamp_ms : lhs.timestamp_ms;
+    if (newer - older > max_skew_ms) {
         return false;
     }
 
