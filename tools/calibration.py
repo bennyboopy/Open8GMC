@@ -3,7 +3,8 @@
 from dataclasses import dataclass
 from math import isfinite
 import struct
-from typing import NamedTuple
+from types import MappingProxyType
+from typing import Mapping, NamedTuple
 from zlib import crc32
 
 VERSION = 1
@@ -41,7 +42,12 @@ SCHEMA = {
 @dataclass(frozen=True)
 class Document:
     generation: int
-    values: dict
+    values: Mapping[int, tuple]
+
+    def __post_init__(self):
+        object.__setattr__(self, "values", MappingProxyType({
+            identifier: tuple(values) for identifier, values in self.values.items()
+        }))
 
 
 def size(parameter):
@@ -149,6 +155,15 @@ class MockStorage:
         if second:
             return 1, second
         return None, None
+
+    def stage(self, document):
+        """Encode an edited file against current committed storage, without saving."""
+        validate(document)
+        _, current = self.select()
+        if current and current.generation == MAX_GENERATION:
+            raise ValueError("generation exhausted")
+        generation = current.generation + 1 if current else 1
+        return encode(Document(generation, document.values))
 
     def save(self, image, checkpoint=lambda _stage: None):
         image = bytes(image)
