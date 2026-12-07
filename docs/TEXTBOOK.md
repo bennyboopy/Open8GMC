@@ -322,7 +322,11 @@ A bounded slew and PI controller drives a synthetic first-order position
 update with anti-windup. Loss of a required sample during tracking, sensor
 disagreement, tracking error, invalid timestep, driver fault or reset
 invalidates simulated effort and requests the firmware safe state. The
-latched supervisor has no restart transition.
+latched supervisor has no restart transition. A global firmware fault or
+unconfirmed disable takes precedence over simulation readiness and invalidates
+effort. Start with zeroed supervisor state and initialized firmware. Call
+serially on one monotonic microsecond clock and supply a timestep matching
+elapsed time within half a microsecond after the first call.
 
 Disable confirmation describes the backend; spring-rest position and an
 independent shutdown path require measurement. Paired inputs can agree
