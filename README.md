@@ -48,3 +48,30 @@ MPC5565 header candidates. The report lists every matching slot. Actual boot
 selection depends on the ECU boot configuration and mapped memory. A mismatch returns an error with no JSON report.
 The tool opens the input read-only and prints JSON to standard output. Keep
 reports local unless their metadata has been reviewed for sharing.
+
+## Offline CAN captures
+
+Keep private captures outside the checkout or in the ignored
+`local-inputs/can/` directory. The inventory accepts timestamped
+`candump -L` log lines and normalized CSV:
+
+```sh
+python3 tools/can_inventory.py --format candump local-inputs/can/capture.log
+python3 tools/can_inventory.py --format csv local-inputs/can/capture.csv
+```
+
+The required CSV header is
+`timestamp_us,channel,format,id_hex,flags,dlc,data_hex`.
+Use monotonic integer microseconds on one capture clock, `standard` or
+`extended`, an unprefixed hexadecimal ID, and `data` or `rtr`. Specify DLC
+from 0 through 8 and omit payload for remote frames. The candump parser
+uses 3-digit standard and 8-digit extended IDs. Classic data and remote
+frames are supported. FD and error frames are rejected.
+
+JSON groups by channel, format, ID, and frame type. It reports count,
+period bounds and mean, jitter span (maximum minus minimum period), DLC
+changes, and a byte-change bitmask. Bit zero represents the first payload
+byte. Only positions present in both successive payloads contribute to the
+mask. Optional `--expected-period-us` flags gaps exceeding a supplied
+reference. A gap alone cannot establish why a frame is absent.
+`--timeout-us` measures age at the last timestamp in the capture.

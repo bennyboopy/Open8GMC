@@ -240,3 +240,38 @@ and cylinder phase need correlated captures on the specimen. The NXP CRANK
 and CAM functions are design references. Verify eTPU generation and licensing
 before reuse. [RE-008](https://github.com/bennyboopy/Open8GMC/issues/11) ·
 [NXP AN3769](https://www.nxp.com/docs/en/application-note/AN3769.pdf)
+
+## Passive CAN and automatic transmission interface
+
+The service references cited in RE-009 describe CAN-C at 500 kbit/s, CAN-B
+at 50 kbit/s, and the BCM gateway. The Aisin AW60T description lists network
+inputs including manifold pressure, throttle position and coolant
+temperature, and reports transmission temperature and selector state as
+outputs. The U1404 diagnostic procedure describes TCM plausibility monitoring
+of static engine torque. Confirm the specimen transmission and network before
+applying these service observations. [RE-009 and service references](https://github.com/bennyboopy/Open8GMC/issues/13)
+
+The offline inventory groups traffic by capture channel, identifier format,
+identifier, and data or remote flag. Application and diagnostic categories
+remain unclassified until corroborated. The mock interface exposes engine
+speed, absolute MAP, throttle percentage, coolant temperature, static
+torque, transmission temperature and gear, and a torque request. Each
+sample includes validity and a monotonic microsecond timestamp. Missing,
+invalid, future, and expired samples are unavailable to consumers. The
+mock interface has no control or acknowledgement path.
+
+For each proposed signal definition, retain the bus, standard or extended
+format and ID, sender and receivers with attribution evidence, multiplexing,
+start bit and length, byte order, signedness, units, scale and offset,
+period, validity rules, counters and checksums, and the provenance and
+confidence of each field. Record the capture conditions and corroborate
+candidate signals with independent measurements and held-out traces before
+promoting them to a DBC. Passive correlation alone establishes no sender
+identity.
+
+Use verified silent/listen-only capture equipment with verified wiring and
+existing bus termination preserved. Reference captures cover stationary
+key-on/engine-off, idle, warm-up, and controlled no-load RPM. Shift and torque
+intervention validation requires a qualified facility and independent
+references. Message layouts, torque request semantics, shift handshake, and
+target CAN configuration remain open.

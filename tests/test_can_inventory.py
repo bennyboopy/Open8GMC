@@ -1,0 +1,69 @@
+import io
+import unittest
+
+from tools.can_application import MockInputs, Sample, Signal
+from tools.can_inventory import CSV_HEADER, inventory, read_capture
+
+
+class CanInventoryTests(unittest.TestCase):
+    def report(self, source, format_="candump", **options):
+        return inventory(read_capture(io.StringIO(source), format_), **options)
+
+    def test_namespace_and_statistics(self):
+        report = self.report(
+            "(0.000000) can0 123#0001\n"
+            "(0.000000) can0 00000123#04\n"
+            "(0.000000) can1 123#07\n"
+            "(0.000001) can0 123#R2\n"
+            "(0.000011) can0 123#0101\n"
+            "(0.000035) can0 123#010201\n"
+            "(0.000050) can1 123#08\n",
+            expected_period_us=15, timeout_us=14,
+        )
+        entries = {(item["channel"], item["format"], item["flags"]): item for item in report}
+        data = entries["can0", "standard", "data"]
+        self.assertEqual(data["count"], 3)
+        self.assertEqual(data["identifier"], 0x123)
+        self.assertEqual(data["mean_period_us"], 17.5)
+        self.assertEqual(data["jitter_span_us"], 13)
+        self.assertEqual(data["dlcs"], [2, 3])
+        self.assertEqual(data["dlc_changes"], 1)
+        self.assertEqual(data["byte_change_mask"], 3)
+        self.assertTrue(data["gap_exceeds_expected_period"])
+        self.assertTrue(data["timed_out"])
+        self.assertFalse(entries["can1", "standard", "data"]["timed_out"])
+        self.assertEqual(entries["can0", "extended", "data"]["count"], 1)
+        self.assertEqual(entries["can0", "standard", "rtr"]["dlcs"], [2])
+
+    def test_normalized_csv(self):
+        header = ",".join(CSV_HEADER)
+        report = self.report(header + "\n0,can0,extended,1FFFFFFF,data,0,\n"
+                             "2,can0,standard,7FF,data,8,0011223344556677\n", "csv")
+        self.assertEqual({item["identifier"] for item in report}, {0x1FFFFFFF, 0x7FF})
+        self.assertTrue(all(item["classification"] == "unclassified" for item in report))
+
+    def test_rejects_malformed_or_regressing_logs(self):
+        for text in ("(0) can0 800#\n", "(0) can0 20000000#\n",
+                     "(0) can0 123##0DE\n", "(0) can0 123#XYZ\n",
+                     "(0) can0 123#000000000000000000\n",
+                     "(1) can0 123#\n(0) can1 123#\n"):
+            with self.subTest(text=text), self.assertRaises(ValueError):
+                self.report(text)
+        header = ",".join(CSV_HEADER)
+        with self.assertRaisesRegex(ValueError, "payload length"):
+            self.report(header + "\n0,can0,standard,123,data,2,AB\n", "csv")
+
+    def test_mock_distinguishes_missing_future_stale_and_invalid(self):
+        inputs = MockInputs()
+        self.assertIsNone(inputs.read(Signal.TORQUE_REQUEST_NM, 20, 10))
+        inputs.supply(Signal.STATIC_TORQUE_NM, Sample(-15, 10, True))
+        inputs.supply(Signal.GEAR, Sample("D", 11, True))
+        self.assertEqual(inputs.read(Signal.STATIC_TORQUE_NM, 20, 10).value, -15)
+        self.assertIsNone(inputs.read(Signal.GEAR, 10, 10))
+        self.assertIsNone(inputs.read(Signal.STATIC_TORQUE_NM, 21, 10))
+        inputs.supply(Signal.GEAR, Sample("", 12, False))
+        self.assertIsNone(inputs.read(Signal.GEAR, 12, 10))
+        with self.assertRaises(ValueError):
+            inputs.supply(Signal.GEAR, Sample("D", 11, True))
+        with self.assertRaises(ValueError):
+            inputs.supply(Signal.MAP_ABSOLUTE_PA, Sample(float("nan"), 12, True))
