@@ -13,7 +13,7 @@ make clean
 make test
 ```
 
-The command builds and runs the firmware, eTPU, and pressure test binaries.
+The command builds and runs the firmware, eTPU, pressure, and trigger test binaries.
 The firmware tests use a simulated
 actuator backend and require no ECU or cross compiler. Set `CC` to select a
 different host compiler and run `make clean` before rebuilding with changed flags.

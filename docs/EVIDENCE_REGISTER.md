@@ -56,3 +56,10 @@ and target behavior remain unverified.
 | --- | --- | --- |
 | Pressure sensor mapping | Recovered project record | [RE-006](https://github.com/bennyboopy/Open8GMC/issues/8) cites the MM8GMC textbook v0.16 chapter 6 and master handoff REV7. Historical PCM57/58 measurements to sensor return were 47.2/46.8 kΩ and to reference were 67.2/66.9 kΩ. Powered routing remains unresolved. |
 | Pressure calibration and signed difference | Synthetic-tested | Mock inputs exercise independent channels, endpoint and midpoint conversion, electrical validity, saturation, stale or missing samples, ADC limits, and signed pressure difference. The fixture is not a production sensor transfer curve. |
+
+## RE-008
+
+| Item | Grade | Provenance and limits |
+| --- | --- | --- |
+| Crank and cam geometry | Candidate | [RE-008](https://github.com/bennyboopy/Open8GMC/issues/11) cites Fiat service literature for Hall CKP and firing order 1-3-4-2. The 60-2 hypothesis and actual phase relationship require specimen captures. |
+| Trigger replay and synchronization | Synthetic-tested | Host tests cover steady speed, ramp, jitter, extra and missing edges, wrong and absent cam events, stall, reacquisition, and backward timestamps. No target decoder is qualified. |
