@@ -150,6 +150,8 @@ def inventory(frames, expected_period_us=None, timeout_us=None):
     series = {}
     end_us = 0
     for frame in frames:
+        if frame.timestamp_us < end_us:
+            raise ValueError("timestamp regression")
         key = (frame.channel, frame.format, frame.identifier, frame.flags)
         if key not in series:
             series[key] = Series()

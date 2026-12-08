@@ -42,6 +42,7 @@ void open8gmc_trigger_poll(Open8gmcTrigger *trigger, uint64_t now);
 typedef struct {
     uint64_t timestamp_us;
     uint64_t age_us;
+    uint64_t phase_timestamp_us; /* Latest cam evidence, meaningful with phase_valid. */
     double rpm;
     unsigned int crank_mdeg;
     unsigned int cycle_mdeg;
@@ -50,6 +51,8 @@ typedef struct {
 
 /* All input timestamps are monotonic microseconds. A valid result includes
  * 360-degree crank angle and speed. Cycle angle requires phase_valid.
+ * Timestamp and age describe the crank edge. The separate phase timestamp
+ * can be later than that edge. Failure clears a provided result.
  * Cylinder identity is unavailable. */
 bool open8gmc_trigger_position(const Open8gmcTrigger *trigger,
                               uint64_t now_us, uint64_t max_age_us,
