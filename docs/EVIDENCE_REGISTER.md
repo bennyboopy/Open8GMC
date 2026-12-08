@@ -63,3 +63,10 @@ and target behavior remain unverified.
 | --- | --- | --- |
 | Crank and cam geometry | Candidate | [RE-008](https://github.com/bennyboopy/Open8GMC/issues/11) cites Fiat service literature for Hall CKP and firing order 1-3-4-2. The 60-2 hypothesis and actual phase relationship require specimen captures. |
 | Trigger replay and synchronization | Synthetic-tested | Host tests cover steady speed, ramp, jitter, extra and missing edges, wrong and absent cam events, stall, reacquisition, and backward timestamps. No target decoder is qualified. |
+
+## RE-009
+
+| Item | Grade | Provenance and limits |
+| --- | --- | --- |
+| CAN-C/CAN-B and transmission signals | Service literature | [RE-009](https://github.com/bennyboopy/Open8GMC/issues/13) cites Fiat BCM, TCM, and U1404 documentation. Specimen configuration, IDs, layouts, timing and torque semantics remain open. |
+| Offline inventory and mock samples | Synthetic-tested | CSV and candump tests cover format and bus separation, remote and data frames, period and jitter, timeout, DLC and byte changes, malformed input, and stale or invalid application samples. No specimen capture was available. |
