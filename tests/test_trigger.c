@@ -142,10 +142,54 @@ static void test_sixty_minus_two(void)
     }
 }
 
+static void test_cam_boundary(unsigned int cam_tooth)
+{
+    const unsigned int steady[] = {100, 100, 100, 100, 100, 300};
+    Open8gmcTriggerConfig wheel = config;
+    wheel.cam_tooth = cam_tooth;
+    Open8gmcTrigger t;
+    uint64_t now = 0;
+    assert(open8gmc_trigger_init(&t, wheel));
+    first_gap(&t, &now);
+    revolution(&t, &now, steady, false);
+
+    Open8gmcEnginePosition position;
+    for (unsigned int rev = 0; rev <= 4; ++rev) {
+        for (unsigned int tooth = 0; tooth <= 5; ++tooth) {
+            if (tooth == cam_tooth && (rev == 0 || rev == 2)) {
+                open8gmc_trigger_cam(&t, now + 10);
+                if (rev == 2) {
+                    assert(open8gmc_trigger_position(&t, now + 10, 20, &position));
+                    assert(position.phase_valid && position.timestamp_us == now);
+                    assert(position.phase_timestamp_us == now + 10);
+                    assert(position.cycle_mdeg == 1000 + cam_tooth * 45000);
+                }
+            }
+            if (tooth == cam_tooth && rev == 4) {
+                assert(open8gmc_trigger_position(&t, now + 100, 200, &position));
+                assert(position.phase_valid);
+                assert(!open8gmc_trigger_position(&t, now + 101, 200, &position));
+                assert(!position.phase_valid && position.rpm == 0);
+                open8gmc_trigger_poll(&t, now + 101);
+                assert(t.state == OPEN8GMC_LOST_SYNC);
+                return;
+            }
+            now += tooth == 5 ? 300 : 100;
+            open8gmc_trigger_crank(&t, now);
+        }
+        if (rev == 2) {
+            assert(open8gmc_trigger_position(&t, now, 20, &position));
+            assert(position.phase_valid && position.cycle_mdeg == 361000);
+        }
+    }
+}
+
 int main(void)
 {
     test_sync_and_loss();
     test_malformed_edges();
     test_sixty_minus_two();
+    test_cam_boundary(0);
+    test_cam_boundary(5);
     return 0;
 }
