@@ -262,7 +262,10 @@ remain unclassified until corroborated. The mock interface exposes engine
 speed, absolute MAP, throttle percentage, coolant temperature, static
 torque, transmission temperature and gear, and a torque request. Each
 sample includes validity and a monotonic microsecond timestamp. Missing,
-invalid, future, and expired samples are unavailable to consumers. The
+invalid, future, and expired samples are unavailable to consumers. The mock
+also checks basic normalized units and domains, including positive absolute
+MAP, nonnegative RPM, throttle percentage, and the synthetic P/R/N/D states.
+These checks do not establish vehicle plausibility or wire encoding. The
 mock interface has no control or acknowledgement path.
 
 For each proposed signal definition, retain the bus, standard or extended
