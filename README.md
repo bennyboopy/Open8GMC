@@ -13,7 +13,8 @@ make clean
 make test
 ```
 
-The command builds and runs `build/test_firmware`. The tests use a simulated
+The command builds and runs `build/test_firmware` and `build/test_etpu`. The
+firmware tests use a simulated
 actuator backend and require no ECU or cross compiler. Set `CC` to select a
 different host compiler and run `make clean` before rebuilding with changed flags.
 

@@ -39,3 +39,13 @@ and target behavior remain unverified.
 | Inventory implementation | Synthetic-tested | Python tests cover page statistics, partial pages, header offsets and flags, truncated and off-slot headers, and rejection by size or hash. |
 | PowerPC VLE decoding | Synthetic-tested | GNU Binutils 2.44 decoded mixed instruction widths and expected branch targets in a VLE-marked ELF section. The raw binary invocation misdecoded the same bytes. Canonical decoding remains pending. |
 | Early startup paths | Locally observed under candidate VLE mapping | Static decoding shows early exception register setup, a conditional SRAM store loop and subsequent stack setup. The MMU table requests a 4 KiB identity mapping beyond documented SRAM. Both early paths call a helper that zeroes and locks cache lines across that page before stack setup, supporting a cache-backed workspace hypothesis. Runtime cache behavior remains unverified. See the [textbook](TEXTBOOK.md#stock-image-and-startup-evidence). |
+
+## RE-004/005
+
+| Item | Grade | Provenance and limits |
+| --- | --- | --- |
+| One 32-channel eTPU engine | Manufacturer documented | The [MPC5565 product brief](https://www.nxp.com/docs/en/product-brief/MPC5565PB.pdf) describes eTPU_A and the absence of eTPU_B. The [historical dual-bank explanation](https://github.com/bennyboopy/Open8GMC/issues/5) is superseded for this part. |
+| Descriptor, actuator, and EEPROM anchors | Recovered project record | [RE-004/005](https://github.com/bennyboopy/Open8GMC/issues/5) cites the historical textbook and PASS67. See the [textbook](TEXTBOOK.md#etpu-channel-ownership). Canonical image traces and specimen checks are pending. |
+| Exclusive native channel allocation | Host-tested | Tests cover boundary channels, duplicate and conflicting claims, unresolved mappings, and preservation of existing ownership after rejection. |
+| RE-005B injector reconciliation | Recovered project record | [Issue reconciliation](https://github.com/bennyboopy/Open8GMC/issues/5#issuecomment-7458112498) records E-INJ-004/016, E-MAIR-017, and the PASS67 table bounds. Descriptor file offsets, SRAM object addresses, and historical number candidates are recorded separately. Native and physical ownership remain unresolved. |
+| PASS67 register pairs | Locally verified fields | The canonical image contains the expected address pairs for all 12 reported channels in order. This corroborates the table layout and leaves runtime and physical ownership unresolved. |
