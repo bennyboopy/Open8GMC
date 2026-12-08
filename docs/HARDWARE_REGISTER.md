@@ -22,3 +22,8 @@ power stages, throttle H-bridge, and sensor front ends. Record unknown
 part numbers, signal polarity, serial commands, and electrical behavior as
 open evidence items. Keep all actuator loads disconnected during the first
 target bring-up. [RE-004/005](https://github.com/bennyboopy/Open8GMC/issues/5)
+
+For pressure acquisition, verify the eQADC configuration, ADC reference,
+front-end gain and offset, safe connector stimulus limits, sensor datasheet,
+and powered channel mapping. BARO connector routing remains unresolved.
+[RE-006](https://github.com/bennyboopy/Open8GMC/issues/8)

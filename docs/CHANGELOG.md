@@ -15,3 +15,5 @@
   the historical startup anchors and the evidence still needed to verify them.
 - Corrected the candidate MPC5565 eTPU inventory and added a host-only model
   for exclusive channel allocation, with tests.
+- Added mock-only MAP, TIP, and BARO acquisition and configurable pressure
+  conversion, with electrical, freshness, and saturation checks.
