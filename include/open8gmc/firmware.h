@@ -25,7 +25,13 @@ typedef struct {
     bool outputs_confirmed_disabled;
 } Open8gmcFirmware;
 
-/* Initialize in safe state. The HAL context must outlive the firmware instance. */
+/*
+ * Pass a non-null pointer to writable firmware storage. Initialize it before
+ * calling the other functions. The HAL context must outlive the instance.
+ * Serialize all calls on that instance, including reinitialization. The HAL
+ * callback must not reenter these functions on the same instance.
+ * Initialization requests safe state and replaces prior fault history.
+ */
 bool open8gmc_init(Open8gmcFirmware *firmware, Open8gmcHal hal);
 bool open8gmc_enter_safe_state(Open8gmcFirmware *firmware);
 void open8gmc_report_fault(Open8gmcFirmware *firmware);
