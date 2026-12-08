@@ -24,7 +24,7 @@ bool open8gmc_torque(Open8gmcTorqueInput in, Open8gmcTorqueCalibration c,
 
     uint64_t oldest = in.timestamp_us;
     uint64_t newest = in.timestamp_us;
-    double delivered_kg = 0;
+    double estimated_burned_kg = 0;
     for (size_t i = 0; i < in.cylinder_count; ++i) {
         Open8gmcDeliveredFuel fuel = in.cylinders[i];
         if (!fuel.valid || !isfinite(fuel.kg_per_cycle) || fuel.kg_per_cycle < 0 ||
@@ -37,9 +37,15 @@ bool open8gmc_torque(Open8gmcTorqueInput in, Open8gmcTorqueCalibration c,
         if (fuel.timestamp_us > newest) {
             newest = fuel.timestamp_us;
         }
-        delivered_kg += fuel.kg_per_cycle;
+        if (fuel.kg_per_cycle > 0) {
+            if (!fuel.combustion_estimate_valid || !isfinite(fuel.estimated_burn_fraction) ||
+                fuel.estimated_burn_fraction < 0 || fuel.estimated_burn_fraction > 1) {
+                return false;
+            }
+            estimated_burned_kg += fuel.kg_per_cycle * fuel.estimated_burn_fraction;
+        }
     }
-    if (newest - oldest > in.max_skew_us || !isfinite(delivered_kg)) {
+    if (newest - oldest > in.max_skew_us || !isfinite(estimated_burned_kg)) {
         return false;
     }
 
@@ -51,13 +57,13 @@ bool open8gmc_torque(Open8gmcTorqueInput in, Open8gmcTorqueCalibration c,
         !open8gmc_interp1(c.spark_delta, c.spark_factor, c.spark_count, in.spark_delta_deg, &spark) ||
         spark < 0 || spark > 1 ||
         !open8gmc_interp2(c.rpm, c.load, c.pumping_nm, c.surface_count, in.rpm, in.load, &pumping) ||
-        !open8gmc_interp2(c.rpm, c.load, c.friction_nm, c.surface_count, in.rpm, in.load, &friction) ||
+        !open8gmc_interp2(c.rpm, c.load, c.friction_accessory_nm, c.surface_count, in.rpm, in.load, &friction) ||
         friction < 0) {
         return false;
     }
 
     const double two_pi = 6.2831853071795864769;
-    double gross = delivered_kg * in.lhv_j_kg * efficiency * spark / (2 * two_pi);
+    double gross = estimated_burned_kg * in.lhv_j_kg * efficiency * spark / (2 * two_pi);
     double brake = gross + pumping - friction;
     double bmep = brake * (2 * two_pi) / in.displacement_m3;
     double power = brake * (two_pi / 60) * in.rpm;
@@ -65,7 +71,7 @@ bool open8gmc_torque(Open8gmcTorqueInput in, Open8gmcTorqueCalibration c,
         return false;
     }
     *out = (Open8gmcTorqueEstimate){
-        .gross_indicated_nm = gross, .pumping_nm = pumping, .friction_nm = friction,
+        .gross_indicated_nm = gross, .pumping_nm = pumping, .friction_accessory_nm = friction,
         .brake_nm = brake, .bmep_pa = bmep, .power_w = power,
         .provenance = c.provenance, .valid = true
     };

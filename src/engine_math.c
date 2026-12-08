@@ -1,6 +1,7 @@
 #include "open8gmc/engine_math.h"
 
 #include <math.h>
+#include <string.h>
 
 enum { MAX_AXIS_POINTS = 256 };
 
@@ -31,6 +32,24 @@ static bool bracket(Open8gmcAxis axis, double q, size_t *lo, double *f)
     return true;
 }
 
+static bool values_in_range(const double *values, size_t count, double min, double max)
+{
+    if (!values) {
+        return false;
+    }
+    for (size_t i = 0; i < count; ++i) {
+        if (!isfinite(values[i]) || values[i] < min || values[i] > max) {
+            return false;
+        }
+    }
+    return true;
+}
+
+static bool has_unit(Open8gmcAxis axis, const char *expected)
+{
+    return axis.unit && strcmp(axis.unit, expected) == 0;
+}
+
 static double blend(double a, double b, double f)
 {
     return a * (1 - f) + b * f;
@@ -40,7 +59,12 @@ bool open8gmc_interp1(Open8gmcAxis x, const double *v, size_t count, double q, d
 {
     size_t i;
     double f;
-    if (!v || !out || count != x.size || !bracket(x, q, &i, &f)) {
+    if (!out) {
+        return false;
+    }
+    *out = NAN;
+    if (count != x.size || !bracket(x, q, &i, &f) ||
+        !values_in_range(v, count, -INFINITY, INFINITY)) {
         return false;
     }
     double r = blend(v[i], v[i+1], f);
@@ -56,8 +80,12 @@ bool open8gmc_interp2(Open8gmcAxis x, Open8gmcAxis y, const double *v, size_t co
 {
     size_t i, j;
     double f, g;
-    if (!v || !out || !bracket(x, xq, &i, &f) || !bracket(y, yq, &j, &g) ||
-        count != x.size * y.size) {
+    if (!out) {
+        return false;
+    }
+    *out = NAN;
+    if (!bracket(x, xq, &i, &f) || !bracket(y, yq, &j, &g) ||
+        count != x.size * y.size || !values_in_range(v, count, -INFINITY, INFINITY)) {
         return false;
     }
     size_t a = j * x.size + i;
@@ -78,7 +106,11 @@ static bool positive(double value)
 bool open8gmc_fuel(Open8gmcFuelInput in, Open8gmcAxis voltage,
                    const double *dead, size_t count, Open8gmcFuelResult *out)
 {
-    if (!out || !in.valid || !in.fresh || !positive(in.map_pa) ||
+    if (!out) {
+        return false;
+    }
+    *out = (Open8gmcFuelResult){0};
+    if (!in.valid || !in.fresh || !in.filling_valid || !positive(in.map_pa) ||
         !positive(in.volume_m3) || !positive(in.charge_kelvin) ||
         !positive(in.filling) || !positive(in.rpm)) {
         return false;
@@ -93,8 +125,10 @@ bool open8gmc_fuel(Open8gmcFuelInput in, Open8gmcAxis voltage,
         if (!positive(in.lambda) || !positive(in.stoich_afr) ||
             !positive(in.rail_pa) || in.rail_pa <= in.map_pa ||
             !positive(in.ref_flow_kg_s) || !positive(in.ref_delta_pa) ||
-            !positive(in.pulse_window_s) ||
-            !open8gmc_interp1(voltage, dead, count, in.supply_v, &dwell) || dwell < 0) {
+            !positive(in.pulse_window_s) || !positive(in.min_pulse_s) ||
+            !positive(in.max_duty) || in.max_duty > 1 || !has_unit(voltage, "V") ||
+            !open8gmc_interp1(voltage, dead, count, in.supply_v, &dwell) ||
+            !values_in_range(dead, count, 0, INFINITY)) {
             return false;
         }
         double afr = in.lambda * in.stoich_afr;
@@ -108,7 +142,9 @@ bool open8gmc_fuel(Open8gmcFuelInput in, Open8gmcAxis voltage,
         if (!positive(result.fuel_kg) || !positive(result.pulse_s) || !positive(result.duty)) {
             return false;
         }
-        result.feasible = result.duty <= 1 && result.pulse_s <= in.pulse_window_s;
+        result.feasible = result.duty <= in.max_duty &&
+                          result.pulse_s >= in.min_pulse_s &&
+                          result.pulse_s <= in.pulse_window_s;
     }
     *out = result;
     return true;
@@ -118,10 +154,15 @@ bool open8gmc_spark(Open8gmcAxis rpm, Open8gmcAxis load, const double *table,
                     size_t count, double speed, double demand, bool valid_and_fresh,
                     double minimum, double maximum, double *out)
 {
+    if (!out) {
+        return false;
+    }
+    *out = NAN;
     double base;
-    if (!out || !valid_and_fresh || !isfinite(minimum) || !isfinite(maximum) ||
+    if (!valid_and_fresh || !has_unit(rpm, "rpm") || !has_unit(load, "fraction") ||
+        !isfinite(minimum) || !isfinite(maximum) ||
         minimum > maximum || !open8gmc_interp2(rpm, load, table, count, speed, demand, &base) ||
-        base < minimum || base > maximum) {
+        !values_in_range(table, count, minimum, maximum)) {
         return false;
     }
     *out = base;

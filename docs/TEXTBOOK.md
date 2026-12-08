@@ -285,11 +285,18 @@ stoichiometric mass AFR. The reference fuel flow is scaled by the square
 root of the differential pressure ratio using consistent absolute pressures.
 The electrical pulse adds calibrated voltage-dependent dead time. For one
 pulse per four-stroke cycle, duty is pulse seconds times RPM divided by 120.
-Fuel cut reports zero pulse. Excess duty or pulse window is infeasible.
+Fuel cut reports zero pulse. Nonzero pulses below the characterized minimum,
+above the configured duty limit, or outside the pulse window are infeasible.
+The calculation preserves the requested pulse for diagnosis and requires
+explicit confirmation that filling applies to the supplied valve mode.
 Spark lookup returns signed crank degrees with positive meaning BTDC.
 
 The host lookup supports bounded 1D and rectangular 2D tables with strictly
-increasing axes and rejects extrapolation. No OEM maps are supplied.
+increasing axes, checks all cells before use, and rejects extrapolation.
+Spark axes use RPM and load fraction. Dead-time voltage uses volts.
+Failed scalar calculations invalidate the output with NaN, and failed fuel
+calculations clear the result. Callers must check the return value.
+No OEM maps are supplied.
 The historical fuel affine conversion, injector characterization, and
 spark surfaces remain reference anchors. Measure fresh-air filling,
 charge temperature, injector flow and short-pulse response, and actual
@@ -297,13 +304,16 @@ combustion limits before integration. [RE-010](https://github.com/bennyboopy/Ope
 
 ## Host torque estimation
 
-Per-cycle gross indicated torque is the sum of estimated delivered cylinder
+Per-cycle gross indicated torque is the sum of estimated burned cylinder
 fuel mass times lower heating value, reference gross efficiency and calibrated
 relative spark efficiency, divided by `4*pi`. The reference surface is specific
-to its characterized mixture and valve mode. Use a zero delivery estimate for
-confirmed fuel cut and reject missing delivery data. The flywheel estimate is
-gross torque plus signed pumping torque minus nonnegative friction and
-accessory losses. BMEP is `4*pi*T/Vd`, and power is `T*2*pi*rpm/60`.
+to its characterized mixture and valve mode. For nonzero delivery the caller
+must provide a valid estimated burned fraction. A complete misfire estimate
+contributes zero. Confirmed fuel cut uses zero delivery and requires no
+combustion estimate. Missing delivery or required combustion estimates
+invalidate the result. The flywheel estimate is gross torque plus signed
+pumping torque minus the single calibrated nonnegative friction-and-accessory
+loss term. The result is an estimate of flywheel torque. BMEP is `4*pi*T/Vd`, and power is `T*2*pi*rpm/60`.
 Negative motoring torque is preserved. A stopped engine has no valid running
 estimate. Requests, capability, and vehicle-reported torque remain separate
 from this estimate. [RE-011](https://github.com/bennyboopy/Open8GMC/issues/15)
