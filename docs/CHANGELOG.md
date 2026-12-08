@@ -11,3 +11,5 @@
   specimen verification requirements.
 - Addressed QA-001 with additional fault and reinitialization coverage, a
   public HAL confirmation contract, and local input guidance.
+- Added a local-only stock image inventory tool and synthetic tests. Recorded
+  the historical startup anchors and the evidence still needed to verify them.
