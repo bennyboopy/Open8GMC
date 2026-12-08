@@ -387,3 +387,16 @@ with platform-specific crash durability. Edits and Save As preserve the file's
 generation metadata. Two edited files can therefore share a generation.
 They are file revisions and require explicit staging against the mock store's
 committed generation before either can be saved to storage.
+
+## Object-only toolchain qualification
+
+The proposed S32 Design Studio Power Architecture toolchain documents
+e200z6 VLE support. Compiler support and official MPC55xx device support
+are separate. Qualification requires actual candidate objects and review
+of compiler and assembler options, emitted instructions, data layout,
+floating-point policy, and runtime helpers. The optional probe records
+exact commands, tools, source hashes, multilib, symbol and relocation
+information, and disassembly. Generic Clang Book E output is insufficient
+for VLE. Neither NXP compiler execution nor runtime/ABI qualification has
+been completed. [NXP release notes](https://www.nxp.com/docs/en/release-note/S32DS-POWER-v1-2-RN.pdf) ·
+[RE-016](https://github.com/bennyboopy/Open8GMC/issues/21)
