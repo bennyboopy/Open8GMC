@@ -222,7 +222,12 @@ cam-bearing revolution as phase zero. The position API reports the last
 crank edge with the caller's reference offset, sample age in microseconds,
 and RPM estimated from the previous ordinary tooth period. A 720-degree
 angle is available only when cam phase is valid. Each read enforces age
-and timeout even if the replay caller has yet to poll. Firing order is a
+and timeout even if the replay caller has yet to poll. The crank timestamp
+and age describe the last crank edge. The phase timestamp records the
+latest confirming cam edge, which may arrive later. When a cam edge is
+expected, its synthetic deadline is one previous ordinary tooth period
+after the configured crank tooth. Reads fail beyond that deadline, even
+without a subsequent crank edge, and polling latches sync loss. Firing order is a
 validated four-cylinder permutation. Cylinder identity and TDC attribution
 remain unavailable pending a verified cylinder reference.
 
@@ -257,7 +262,10 @@ remain unclassified until corroborated. The mock interface exposes engine
 speed, absolute MAP, throttle percentage, coolant temperature, static
 torque, transmission temperature and gear, and a torque request. Each
 sample includes validity and a monotonic microsecond timestamp. Missing,
-invalid, future, and expired samples are unavailable to consumers. The
+invalid, future, and expired samples are unavailable to consumers. The mock
+also checks basic normalized units and domains, including positive absolute
+MAP, nonnegative RPM, throttle percentage, and the synthetic P/R/N/D states.
+These checks do not establish vehicle plausibility or wire encoding. The
 mock interface has no control or acknowledgement path.
 
 For each proposed signal definition, retain the bus, standard or extended

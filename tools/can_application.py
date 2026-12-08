@@ -24,6 +24,26 @@ class Sample:
     valid: bool
 
 
+def plausible(signal, value):
+    """Check normalized host units and domains. Vehicle plausibility is separate."""
+    if signal is Signal.GEAR:
+        return isinstance(value, str) and value in {"P", "R", "N", "D"}
+    try:
+        if type(value) not in (int, float) or not isfinite(value):
+            return False
+    except OverflowError:
+        return False
+    if signal is Signal.ENGINE_SPEED_RPM:
+        return value >= 0
+    if signal is Signal.MAP_ABSOLUTE_PA:
+        return value > 0
+    if signal is Signal.THROTTLE_PERCENT:
+        return 0 <= value <= 100
+    if signal in (Signal.COOLANT_C, Signal.TRANSMISSION_C):
+        return value >= -273.15
+    return True
+
+
 class MockInputs:
     """One monotonic clock in microseconds. Reset the fixture after a clock reset."""
 
@@ -31,15 +51,13 @@ class MockInputs:
         self._samples = {}
 
     def supply(self, signal: Signal, sample: Sample):
+        if not isinstance(signal, Signal):
+            raise ValueError("unknown signal")
         previous = self._samples.get(signal)
         if sample.timestamp_us < 0 or (previous and sample.timestamp_us < previous.timestamp_us):
             raise ValueError("sample timestamp regression")
-        if signal is Signal.GEAR:
-            value_valid = isinstance(sample.value, str) and bool(sample.value.strip())
-        else:
-            value_valid = isinstance(sample.value, (int, float)) and isfinite(sample.value)
-        if sample.valid and not value_valid:
-            raise ValueError("invalid signal value")
+        if sample.valid and not plausible(signal, sample.value):
+            raise ValueError("implausible normalized signal value")
         self._samples[signal] = sample
 
     def read(self, signal: Signal, now_us: int, max_age_us: int) -> Optional[Sample]:
