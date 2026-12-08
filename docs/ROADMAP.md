@@ -14,3 +14,7 @@ The next dependency, RE-002, covers offline image inventory and OEM partition
 reconstruction. Verify recovery and startup and memory layout evidence before
 beginning a target build. Qualify the cross compiler against the confirmed
 device.
+
+Host torque and throttle simulations use synthetic characterization. Target
+integration requires dyno characterization, verified routing and
+independently validated shutdown and torque mitigation.
