@@ -304,13 +304,16 @@ combustion limits before integration. [RE-010](https://github.com/bennyboopy/Ope
 
 ## Host torque estimation
 
-Per-cycle gross indicated torque is the sum of estimated delivered cylinder
+Per-cycle gross indicated torque is the sum of estimated burned cylinder
 fuel mass times lower heating value, reference gross efficiency and calibrated
 relative spark efficiency, divided by `4*pi`. The reference surface is specific
-to its characterized mixture and valve mode. Use a zero delivery estimate for
-confirmed fuel cut and reject missing delivery data. The flywheel estimate is
-gross torque plus signed pumping torque minus nonnegative friction and
-accessory losses. BMEP is `4*pi*T/Vd`, and power is `T*2*pi*rpm/60`.
+to its characterized mixture and valve mode. For nonzero delivery the caller
+must provide a valid estimated burned fraction. A complete misfire estimate
+contributes zero. Confirmed fuel cut uses zero delivery and requires no
+combustion estimate. Missing delivery or required combustion estimates
+invalidate the result. The flywheel estimate is gross torque plus signed
+pumping torque minus the single calibrated nonnegative friction-and-accessory
+loss term. The result is an estimate of flywheel torque. BMEP is `4*pi*T/Vd`, and power is `T*2*pi*rpm/60`.
 Negative motoring torque is preserved. A stopped engine has no valid running
 estimate. Requests, capability, and vehicle-reported torque remain separate
 from this estimate. [RE-011](https://github.com/bennyboopy/Open8GMC/issues/15)

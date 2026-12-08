@@ -11,11 +11,13 @@ int main(void)
     Open8gmcTorqueCalibration c = {
         .rpm = {rpm, 2, "rpm"}, .load = {load, 2, "fraction"},
         .spark_delta = {spark, 2, "crank degree"},
-        .gross_efficiency = eff, .pumping_nm = pump, .friction_nm = friction,
+        .gross_efficiency = eff, .pumping_nm = pump, .friction_accessory_nm = friction,
         .spark_factor = factor, .surface_count = 4, .spark_count = 2,
         .valve_mode = 1, .provenance = "synthetic test"
     };
-    Open8gmcDeliveredFuel fuel[] = {{0.00001, 99, true}, {0.00001, 100, true}};
+    Open8gmcDeliveredFuel fuel[] = {
+        {0.00001, 99, true, 1, true}, {0.00001, 100, true, 1, true}
+    };
     Open8gmcTorqueInput in = {
         .cylinders = fuel, .cylinder_count = 1, .rpm = 1500, .load = 0.5,
         .lhv_j_kg = 40000000, .displacement_m3 = 0.001, .valve_mode = 1,
@@ -35,6 +37,19 @@ int main(void)
     in.lhv_j_kg = 20000000;
     assert(open8gmc_torque(in, c, &result));
     assert(fabs(result.gross_indicated_nm - 100 / (4 * pi)) < 1e-12);
+    assert(result.friction_accessory_nm == 3);
+    fuel[1].combustion_estimate_valid = false;
+    assert(!open8gmc_torque(in, c, &result) && !result.valid);
+    fuel[1].combustion_estimate_valid = true;
+    fuel[1].estimated_burn_fraction = 0;
+    assert(open8gmc_torque(in, c, &result));
+    assert(fabs(result.gross_indicated_nm - 50 / (4 * pi)) < 1e-12);
+    fuel[0].estimated_burn_fraction = 0.5;
+    assert(open8gmc_torque(in, c, &result));
+    assert(fabs(result.gross_indicated_nm - 25 / (4 * pi)) < 1e-12);
+    fuel[0].estimated_burn_fraction = 1.1;
+    assert(!open8gmc_torque(in, c, &result) && !result.valid);
+    fuel[0].combustion_estimate_valid = false;
     fuel[0].kg_per_cycle = fuel[1].kg_per_cycle = 0;
     assert(open8gmc_torque(in, c, &result) && result.brake_nm == -5);
     const double bad[] = {1.5, 1.5, 1.5, 1.5};
