@@ -1,0 +1,14 @@
+# Hardware register
+
+| Item | Status | Evidence required |
+| --- | --- | --- |
+| ECU and board revision | Project target, unverified specimen | Document ECU label and PCB revision from the same specimen. |
+| MCU part and revision | MPC5565 high-confidence candidate, specimen unverified | Photograph and transcribe the MCU markings from the spare HW550 and verify package and mask revision against NXP documentation. [RE-001](https://github.com/bennyboopy/Open8GMC/issues/3) |
+| Memory layout | Unresolved | Reconcile the verified MCU memory map, board configuration, and original image metadata from authorized offline analysis. Establish region boundaries, reset entry, vector placement, reserved regions, and image format. |
+| Startup and reset behavior | Unresolved | Verify boot configuration, initial execution mode, and startup sequence with hardware and original image evidence. |
+| Actuator disable behavior | Unverified on hardware | Establish reset and unpowered behavior for the outputs and external drivers on an isolated bench with actuator loads disconnected. |
+| Recovery | Unverified | Record a verified recovery path and evidence that the specimen can be restored before target-image work. |
+
+The [textbook](TEXTBOOK.md#candidate-mcu-and-memory) records manufacturer
+silicon ranges for reference. Target addresses, the linker layout, and register
+mappings remain unresolved.
