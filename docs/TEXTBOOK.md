@@ -222,7 +222,12 @@ cam-bearing revolution as phase zero. The position API reports the last
 crank edge with the caller's reference offset, sample age in microseconds,
 and RPM estimated from the previous ordinary tooth period. A 720-degree
 angle is available only when cam phase is valid. Each read enforces age
-and timeout even if the replay caller has yet to poll. Firing order is a
+and timeout even if the replay caller has yet to poll. The crank timestamp
+and age describe the last crank edge. The phase timestamp records the
+latest confirming cam edge, which may arrive later. When a cam edge is
+expected, its synthetic deadline is one previous ordinary tooth period
+after the configured crank tooth. Reads fail beyond that deadline, even
+without a subsequent crank edge, and polling latches sync loss. Firing order is a
 validated four-cylinder permutation. Cylinder identity and TDC attribution
 remain unavailable pending a verified cylinder reference.
 

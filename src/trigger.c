@@ -27,10 +27,20 @@ static void lose_sync(Open8gmcTrigger *t)
     };
 }
 
+static bool edge_expired(const Open8gmcTrigger *t, uint64_t now)
+{
+    if (now < t->last_edge || (t->have_cam && now < t->last_cam)) {
+        return true;
+    }
+    uint64_t age = now - t->last_edge;
+    bool cam_due = t->have_cam && t->revolutions_since_cam == 2 &&
+                   t->tooth == t->config.cam_tooth;
+    return age > t->config.timeout || (cam_due && age > t->previous_period);
+}
+
 void open8gmc_trigger_poll(Open8gmcTrigger *t, uint64_t now)
 {
-    if (t->have_edge && (now < t->last_edge || (t->have_cam && now < t->last_cam) ||
-                        now - t->last_edge > t->config.timeout)) {
+    if (t->have_edge && edge_expired(t, now)) {
         lose_sync(t);
     }
 }
@@ -112,10 +122,12 @@ bool open8gmc_trigger_position(const Open8gmcTrigger *t,
                               uint64_t now_us, uint64_t max_age_us,
                               Open8gmcEnginePosition *position)
 {
-    if (!position || (t->state != OPEN8GMC_CRANK_ONLY && t->state != OPEN8GMC_FULL_SYNC) ||
-        now_us < t->last_edge || (t->have_cam && now_us < t->last_cam) ||
-        now_us - t->last_edge > max_age_us ||
-        now_us - t->last_edge > t->config.timeout) {
+    if (!position) {
+        return false;
+    }
+    *position = (Open8gmcEnginePosition){0};
+    if ((t->state != OPEN8GMC_CRANK_ONLY && t->state != OPEN8GMC_FULL_SYNC) ||
+        edge_expired(t, now_us) || now_us - t->last_edge > max_age_us) {
         return false;
     }
     unsigned int angle = t->tooth * 360000u / t->config.slots +
@@ -124,6 +136,7 @@ bool open8gmc_trigger_position(const Open8gmcTrigger *t,
     *position = (Open8gmcEnginePosition){
         .timestamp_us = t->last_edge,
         .age_us = now_us - t->last_edge,
+        .phase_timestamp_us = phase_valid ? t->last_cam : 0,
         .rpm = 60000000.0 / ((double)t->previous_period * t->config.slots),
         .crank_mdeg = angle % 360000u,
         .cycle_mdeg = phase_valid
