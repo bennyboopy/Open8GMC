@@ -8,6 +8,10 @@ typedef struct {
     double kg_per_cycle;
     uint64_t timestamp_us;
     bool valid;
+    /* For nonzero delivery, supply estimated burned fraction in [0, 1].
+     * Zero represents an estimated complete misfire. */
+    double estimated_burn_fraction;
+    bool combustion_estimate_valid;
 } Open8gmcDeliveredFuel;
 
 typedef struct {
@@ -21,14 +25,14 @@ typedef struct {
 
 typedef struct {
     Open8gmcAxis rpm, load, spark_delta;
-    const double *gross_efficiency, *pumping_nm, *friction_nm, *spark_factor;
+    const double *gross_efficiency, *pumping_nm, *friction_accessory_nm, *spark_factor;
     size_t surface_count, spark_count;
     unsigned int valve_mode;
     const char *provenance;
 } Open8gmcTorqueCalibration;
 
 typedef struct {
-    double gross_indicated_nm, pumping_nm, friction_nm, brake_nm, bmep_pa, power_w;
+    double gross_indicated_nm, pumping_nm, friction_accessory_nm, brake_nm, bmep_pa, power_w;
     const char *provenance;
     bool valid;
 } Open8gmcTorqueEstimate;
