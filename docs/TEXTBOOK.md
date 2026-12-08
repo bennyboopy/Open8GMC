@@ -283,3 +283,29 @@ key-on/engine-off, idle, warm-up, and controlled no-load RPM. Shift and torque
 intervention validation requires a qualified facility and independent
 references. Message layouts, torque request semantics, shift handshake, and
 target CAN configuration remain open.
+
+## Host fuel and ignition calculations
+
+The synthetic model uses fresh-air filling for a characterized valve
+strategy. Air mass per cylinder is `MAP * volume * filling / (287.05 * T)`
+using Pa, m³ and K. Fuel mass is air mass divided by lambda times the
+stoichiometric mass AFR. The reference fuel flow is scaled by the square
+root of the differential pressure ratio using consistent absolute pressures.
+The electrical pulse adds calibrated voltage-dependent dead time. For one
+pulse per four-stroke cycle, duty is pulse seconds times RPM divided by 120.
+Fuel cut reports zero pulse. Nonzero pulses below the characterized minimum,
+above the configured duty limit, or outside the pulse window are infeasible.
+The calculation preserves the requested pulse for diagnosis and requires
+explicit confirmation that filling applies to the supplied valve mode.
+Spark lookup returns signed crank degrees with positive meaning BTDC.
+
+The host lookup supports bounded 1D and rectangular 2D tables with strictly
+increasing axes, checks all cells before use, and rejects extrapolation.
+Spark axes use RPM and load fraction. Dead-time voltage uses volts.
+Failed scalar calculations invalidate the output with NaN, and failed fuel
+calculations clear the result. Callers must check the return value.
+No OEM maps are supplied.
+The historical fuel affine conversion, injector characterization, and
+spark surfaces remain reference anchors. Measure fresh-air filling,
+charge temperature, injector flow and short-pulse response, and actual
+combustion limits before integration. [RE-010](https://github.com/bennyboopy/Open8GMC/issues/14)

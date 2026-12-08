@@ -70,3 +70,11 @@ and target behavior remain unverified.
 | --- | --- | --- |
 | CAN-C/CAN-B and transmission signals | Service literature | [RE-009](https://github.com/bennyboopy/Open8GMC/issues/13) cites Fiat BCM, TCM, and U1404 documentation. Specimen configuration, IDs, layouts, timing and torque semantics remain open. |
 | Offline inventory and mock samples | Synthetic-tested | CSV and candump tests cover format and bus separation, remote and data frames, period and jitter, timeout, DLC and byte changes, malformed input, and stale or invalid application samples. No specimen capture was available. |
+
+## RE-010
+
+Synthetic analytical tests cover interpolation, signed spark, fuel
+stoichiometry and lambda, differential pressure, fuel cut, invalid inputs,
+and infeasible windows. Historical MM8GMC calculation anchors are recorded
+in [RE-010](https://github.com/bennyboopy/Open8GMC/issues/14). No production
+calibration or specimen validation was available.
