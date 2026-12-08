@@ -2,7 +2,7 @@ import io
 import unittest
 
 from tools.can_application import MockInputs, Sample, Signal
-from tools.can_inventory import CSV_HEADER, inventory, read_capture
+from tools.can_inventory import CSV_HEADER, candump_frame, inventory, read_capture
 
 
 class CanInventoryTests(unittest.TestCase):
@@ -67,3 +67,21 @@ class CanInventoryTests(unittest.TestCase):
             inputs.supply(Signal.GEAR, Sample("D", 11, True))
         with self.assertRaises(ValueError):
             inputs.supply(Signal.MAP_ABSOLUTE_PA, Sample(float("nan"), 12, True))
+
+    def test_direct_aggregation_rejects_regression(self):
+        frames = [candump_frame("(2) can0 123#"), candump_frame("(1) can1 123#")]
+        with self.assertRaisesRegex(ValueError, "timestamp regression"):
+            inventory(frames)
+
+    def test_mock_signal_domains(self):
+        inputs = MockInputs()
+        for signal, value in ((Signal.ENGINE_SPEED_RPM, True), (Signal.ENGINE_SPEED_RPM, -1),
+                              (Signal.MAP_ABSOLUTE_PA, 0), (Signal.MAP_ABSOLUTE_PA, -100),
+                              (Signal.THROTTLE_PERCENT, 101), (Signal.GEAR, "unknown"),
+                              (Signal.COOLANT_C, -300)):
+            with self.subTest(signal=signal, value=value), self.assertRaises(ValueError):
+                inputs.supply(signal, Sample(value, 10, True))
+        inputs.supply(Signal.ENGINE_SPEED_RPM, Sample(0, 10, True))
+        inputs.supply(Signal.TORQUE_REQUEST_NM, Sample(-25, 10, True))
+        self.assertEqual(inputs.read(Signal.ENGINE_SPEED_RPM, 10, 0).value, 0)
+        self.assertEqual(inputs.read(Signal.TORQUE_REQUEST_NM, 10, 0).value, -25)
