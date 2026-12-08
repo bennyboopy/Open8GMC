@@ -21,3 +21,5 @@
   synchronization tests.
 - Added offline Classic CAN capture inventory and timestamped mock engine
   and transmission application samples.
+- Added the offline Tkinter calibration editor with strict cell validation,
+  last-change undo, baseline comparison, and atomic Save As.

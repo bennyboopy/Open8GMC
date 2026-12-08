@@ -21,3 +21,6 @@ independently validated shutdown and torque mitigation.
 
 The host calibration codec and stored generations precede the offline
 Studio editor. Activation requires a separate reviewed protocol.
+
+Studio v0.01 covers offline schema-driven editing. Dashboard and live
+transports depend on a stable telemetry interface and separate review.
