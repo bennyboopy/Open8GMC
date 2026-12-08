@@ -351,3 +351,29 @@ independent shutdown path require measurement. Paired inputs can agree
 during common reference or ground failures. Historical eMIOS objects
 10/11, channels 21/22 and pads 200/201 remain candidate motor attribution.
 The fitted bridge is unknown. [RE-012](https://github.com/bennyboopy/Open8GMC/issues/16)
+
+## Host calibration persistence
+
+Version 1 uses a 32-byte little-endian header with O8CL magic, u16 format and
+header length, u32 schema ID, u64 generation, u32 payload length, u32 payload
+CRC, and u32 header CRC. Header CRC covers the first 28 bytes. Both CRCs use
+CRC-32/ISO-HDLC with reflected polynomial `0xEDB88320`, initial and final XOR
+`0xFFFFFFFF`, and check value `0xCBF43926` for ASCII `123456789`.
+CRC provides accidental integrity checking.
+
+Schema 1 is a synthetic host schema. Its payload contains ascending u16
+parameter IDs, u16 element counts, and little-endian binary64 values.
+Dimensions and units come from the shared schema. Document values are immutable snapshots. Tables store the final
+axis contiguously. All records are mandatory. The decoder caps payload at
+4096 bytes and rejects incompatible IDs, order, dimensions and values.
+Spark bounds constrain every base-spark cell.
+
+The mock store stages a validated image into the inactive slot, verifies
+readback, and publishes a separate 16-byte O8CM marker with the generation
+and image CRC. Selection requires a complete valid image and marker.
+The highest committed generation wins. Conflicting equal generations are
+ambiguous. Exhaustion blocks further updates. Stage an edited document explicitly against the
+current committed generation. Save rechecks advancement, so a staged image
+cannot overwrite a newer or equal generation. If the commit result is
+unknown, reselect storage before retrying. These are simulated write
+boundaries. Activation and target storage geometry remain separate.
