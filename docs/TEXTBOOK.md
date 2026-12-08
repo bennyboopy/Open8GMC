@@ -285,11 +285,18 @@ stoichiometric mass AFR. The reference fuel flow is scaled by the square
 root of the differential pressure ratio using consistent absolute pressures.
 The electrical pulse adds calibrated voltage-dependent dead time. For one
 pulse per four-stroke cycle, duty is pulse seconds times RPM divided by 120.
-Fuel cut reports zero pulse. Excess duty or pulse window is infeasible.
+Fuel cut reports zero pulse. Nonzero pulses below the characterized minimum,
+above the configured duty limit, or outside the pulse window are infeasible.
+The calculation preserves the requested pulse for diagnosis and requires
+explicit confirmation that filling applies to the supplied valve mode.
 Spark lookup returns signed crank degrees with positive meaning BTDC.
 
 The host lookup supports bounded 1D and rectangular 2D tables with strictly
-increasing axes and rejects extrapolation. No OEM maps are supplied.
+increasing axes, checks all cells before use, and rejects extrapolation.
+Spark axes use RPM and load fraction. Dead-time voltage uses volts.
+Failed scalar calculations invalidate the output with NaN, and failed fuel
+calculations clear the result. Callers must check the return value.
+No OEM maps are supplied.
 The historical fuel affine conversion, injector characterization, and
 spark surfaces remain reference anchors. Measure fresh-air filling,
 charge temperature, injector flow and short-pulse response, and actual
