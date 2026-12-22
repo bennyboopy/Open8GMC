@@ -1,0 +1,13 @@
+# Changelog
+
+## v0.01
+
+- Added a C11 host build and a disable-only actuator abstraction.
+- Added tests for initialization, repeated safe-state requests, backend failures,
+  fault latching, and retry behavior.
+- Documented the candidate toolchain, hardware evidence gaps, and target
+  qualification gates.
+- Recorded RE-001 source evidence, candidate silicon memory ranges, and
+  specimen verification requirements.
+- Addressed QA-001 with additional fault and reinitialization coverage, a
+  public HAL confirmation contract, and local input guidance.
