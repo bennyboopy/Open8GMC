@@ -12,3 +12,13 @@
 The [textbook](TEXTBOOK.md#candidate-mcu-and-memory) records manufacturer
 silicon ranges for reference. Target addresses, the linker layout, and register
 mappings remain unresolved.
+
+## Specimen PCB inventory
+
+First document power rails and sequencing, reset, clock sources, watchdog
+connections, and the CAN path including the transceiver and termination.
+Record markings and routing for the EEPROM, injector, ignition and MultiAir
+power stages, throttle H-bridge, and sensor front ends. Record unknown
+part numbers, signal polarity, serial commands, and electrical behavior as
+open evidence items. Keep all actuator loads disconnected during the first
+target bring-up. [RE-004/005](https://github.com/bennyboopy/Open8GMC/issues/5)
