@@ -1,0 +1,61 @@
+{
+  "manifest": {
+    "stage": 1,
+    "revisions": {
+      "firmware_sha256": "c88680fbbe2688cf101b9f5bd4b276a442132cb7880dfae878e157d4425cdebe",
+      "config_sha256": "da029b6f234cfded0a8b8654c6aab2ed937b584ce75288c80ed4b3f9807646c8",
+      "fixture_sha256": "4032429f1afd90869ec1f02febf469eedf53bf1c752427bb4620113843b3e5e9"
+    },
+    "mapping": {
+      "ckp": "A",
+      "cmp": "B"
+    },
+    "gates": {
+      "vehicle_disconnected": true,
+      "real_loads_absent": true,
+      "independent_isolation": true,
+      "hil_0_passed": true,
+      "independent_timing": true,
+      "emergency_stop": true,
+      "unconnected_generator": true
+    },
+    "instrument": {
+      "id": "synthetic-observer",
+      "calibration_id": "mock-certificate",
+      "valid_from_utc_s": 100000,
+      "expires_utc_s": 200000,
+      "resolution_ns": 20,
+      "uncertainty_ns": 75,
+      "offset_ns": 300,
+      "alignment_uncertainty_ns": 15
+    }
+  },
+  "scenario": {
+    "id": "synthetic-gap-at-800-rpm",
+    "limit_ns": 2000,
+    "max_age_ns": 10000,
+    "repeats": 2,
+    "expected": [
+      {
+        "signal": "ckp",
+        "at_ns": 1250000
+      },
+      {
+        "signal": "cmp",
+        "at_ns": 1750000
+      },
+      {
+        "signal": "ckp",
+        "at_ns": 2500000
+      },
+      {
+        "signal": "ckp",
+        "at_ns": 6250000
+      }
+    ]
+  },
+  "result": {
+    "raw_sha256": "8fbaf1a84225439f7aed11c83a3e4aed5b99bac7296a5f922c93826d92502a2f",
+    "operator_notes": "Fabricated records for the offline validator. No instruments or hardware used."
+  }
+}

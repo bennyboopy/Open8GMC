@@ -1,0 +1,71 @@
+{
+  "contract_sha256": "f1cea377e2a4d73ea9c98e87ad0de6411514f43eb19582616370af5013efcdbe",
+  "revisions": {
+    "firmware_sha256": "c88680fbbe2688cf101b9f5bd4b276a442132cb7880dfae878e157d4425cdebe",
+    "config_sha256": "da029b6f234cfded0a8b8654c6aab2ed937b584ce75288c80ed4b3f9807646c8",
+    "fixture_sha256": "4032429f1afd90869ec1f02febf469eedf53bf1c752427bb4620113843b3e5e9"
+  },
+  "instrument_id": "synthetic-observer",
+  "started_utc_s": 150000,
+  "ended_utc_s": 150001,
+  "safe_stop": true,
+  "inhibited": true,
+  "reset": false,
+  "dtcs": [
+    "MOCK-DIAGNOSTIC"
+  ],
+  "trials": [
+    [
+      {
+        "index": 0,
+        "channel": "A",
+        "at_ns": 1250310,
+        "read_ns": 1250410
+      },
+      {
+        "index": 1,
+        "channel": "B",
+        "at_ns": 1750290,
+        "read_ns": 1750390
+      },
+      {
+        "index": 2,
+        "channel": "A",
+        "at_ns": 2500330,
+        "read_ns": 2500430
+      },
+      {
+        "index": 3,
+        "channel": "A",
+        "at_ns": 6250350,
+        "read_ns": 6250450
+      }
+    ],
+    [
+      {
+        "index": 0,
+        "channel": "A",
+        "at_ns": 1250340,
+        "read_ns": 1250440
+      },
+      {
+        "index": 1,
+        "channel": "B",
+        "at_ns": 1750280,
+        "read_ns": 1750380
+      },
+      {
+        "index": 2,
+        "channel": "A",
+        "at_ns": 2500380,
+        "read_ns": 2500480
+      },
+      {
+        "index": 3,
+        "channel": "A",
+        "at_ns": 6250360,
+        "read_ns": 6250460
+      }
+    ]
+  ]
+}

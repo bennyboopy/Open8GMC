@@ -124,3 +124,10 @@ selected tool prefix. Each nonempty executable ELF section must carry the
 VLE flag and decode completely. The manifest records SHA-256 hashes for the
 tools and generated objects as well as inputs. An actual compiler run and
 manual ABI review remain part of qualification.
+
+## Offline HIL records
+
+Run `python3 -m tools.hil examples/hil/record.json examples/hil/trace.json`
+to grade a synthetic timing record. The [fixture contract](docs/HIL.md)
+defines the stage checks, evidence fields and uncertainty rule. The tool
+has no hardware interface.

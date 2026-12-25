@@ -35,3 +35,11 @@ transports depend on a stable telemetry interface and separate review.
 task and reset supervision. [RE-017](https://github.com/bennyboopy/Open8GMC/issues/28)
 still needs qualified power, clock, watchdog and recovery evidence and
 independent physical output isolation across early startup.
+
+## Staged fixture validation
+
+[RE-020](HIL.md) starts with host replay. Next, the unconnected generator
+needs independent timing and calibration evidence. Passive stock observation
+requires verified wiring and power. Target HIL depends on #21, #28, #29,
+#30, recovery and independent isolation. Protected dummy loads require
+separate RE-021 characterization and hazard review.

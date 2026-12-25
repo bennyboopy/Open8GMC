@@ -1,0 +1,2 @@
+# The example digest covers the exact UTF-8 bytes, including line endings.
+trace.json text eol=lf
