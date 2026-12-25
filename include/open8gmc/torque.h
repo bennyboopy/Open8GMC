@@ -24,7 +24,7 @@ typedef struct {
 } Open8gmcTorqueInput;
 
 typedef struct {
-    Open8gmcAxis rpm, load, spark_delta;
+    Open8gmcAxis rpm, load, spark_delta; /* "rpm", "fraction", "crank degree" */
     const double *gross_efficiency, *pumping_nm, *friction_accessory_nm, *spark_factor;
     size_t surface_count, spark_count;
     unsigned int valve_mode;

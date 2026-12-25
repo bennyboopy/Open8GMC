@@ -7,7 +7,7 @@
 | MPC5565 capabilities and silicon memory ranges | Manufacturer documented | The [NXP product page](https://www.nxp.com/products/MPC5565), [product brief](https://www.nxp.com/docs/en/product-brief/MPC5565PB.pdf), and [reference manual](https://www.nxp.com/docs/pcn_attachments/15164_MPC5565RM.pdf) describe the part. OEM partition boundaries and file-offset mappings remain unresolved. |
 | GNU PowerPC bare-metal compiler | Candidate | [GCC PowerPC options](https://gcc.gnu.org/onlinedocs/gcc/RS_002f6000-and-PowerPC-Options.html) describe the toolchain family. No cross build or MCU compatibility has been verified. |
 | Disable requests, confirmation, and fault latching | Host-tested | `make test` exercises the C implementation against simulated outputs. |
-| Physical behavior, target memory, startup, and recovery | Unresolved | No board inspection, original image analysis, or recovery validation is recorded. |
+| Physical behavior, target memory, startup, and recovery | Unresolved | The offline observations below do not verify board behavior, physical memory mapping or recovery. |
 
 The v0.01 C source, test fixtures, and documentation were authored for Open8GMC
 from the requirements in FW-001. The host build imports no third-party source
@@ -37,7 +37,7 @@ and target behavior remain unverified.
 | Internal boot header format | Manufacturer documented | [MPC5565 reference manual](https://www.nxp.com/docs/pcn_attachments/15164_MPC5565RM.pdf), section 4.4.3.5 and section 15.3.2.1.1, documents the boot identifier, VLE flag, candidate silicon addresses, and reset-vector field. |
 | Canonical boot header | Locally verified fields | A single candidate was found at file offset `0x4000` with the expected RCHW, VLE flag, and encoded entry address. Physical address mapping and boot behavior remain unresolved. |
 | Inventory implementation | Synthetic-tested | Python tests cover page statistics, partial pages, header offsets and flags, truncated and off-slot headers, and rejection by size or hash. |
-| PowerPC VLE decoding | Synthetic-tested | GNU Binutils 2.44 decoded mixed instruction widths and expected branch targets in a VLE-marked ELF section. The raw binary invocation misdecoded the same bytes. Canonical decoding remains pending. |
+| PowerPC VLE decoding | Synthetic-tested | GNU Binutils 2.44 decoded mixed instruction widths and expected branch targets in a VLE-marked ELF section. The raw binary invocation misdecoded the same bytes. The following row records the separate limited stock trace. |
 | Early startup paths | Locally observed under candidate VLE mapping | Static decoding shows early exception register setup, a conditional SRAM store loop and subsequent stack setup. The MMU table requests a 4 KiB identity mapping beyond documented SRAM. Both early paths call a helper that zeroes and locks cache lines across that page before stack setup, supporting a cache-backed workspace hypothesis. Runtime cache behavior remains unverified. See the [textbook](TEXTBOOK.md#stock-image-and-startup-evidence). |
 
 ## RE-004/005
@@ -84,7 +84,8 @@ calibration or specimen validation was available.
 The historical ignition-dependent reference and loss anchors are
 `0x1CAAF8`, `0x1CA60A`, and `0x1CAAD8`. The six historical RAM labels
 represent torque loss quantities. The independent host estimator uses
-synthetic tables and analytical tests. OEM static torque semantics and
+synthetic tables and analytical tests, including mixed valid and invalid
+cells, axis unit mismatches and zero speed. OEM static torque semantics and
 specimen flywheel measurements remain open. [RE-011](https://github.com/bennyboopy/Open8GMC/issues/15)
 
 ## RE-012

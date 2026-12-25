@@ -60,7 +60,8 @@ def size(parameter):
 def validate(document):
     if type(document.generation) is not int or not 0 <= document.generation <= MAX_GENERATION:
         raise ValueError("invalid generation")
-    if document.values.keys() != SCHEMA.keys():
+    if (any(type(identifier) is not int for identifier in document.values)
+            or document.values.keys() != SCHEMA.keys()):
         raise ValueError("missing or unknown parameter IDs")
     for identifier, parameter in SCHEMA.items():
         values = document.values[identifier]

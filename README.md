@@ -13,10 +13,19 @@ make clean
 make test
 ```
 
-The command builds and runs the firmware, eTPU, pressure, and trigger test binaries.
-The firmware tests use a simulated
-actuator backend and require no ECU or cross compiler. Set `CC` to select a
+The command builds and runs the C host tests, including fuel, spark, torque
+and throttle simulation. The firmware tests use a simulated actuator backend
+and require no ECU or cross compiler. Set `CC` to select a
 different host compiler and run `make clean` before rebuilding with changed flags.
+
+Run the offline tool tests with Python 3.8 or later. To check the C tests for
+undefined behavior, use a compiler with UndefinedBehaviorSanitizer support.
+
+```sh
+python3 -m unittest discover -s tests -p 'test_*.py'
+make clean
+make test CFLAGS='-O1 -g -fsanitize=undefined -fno-sanitize-recover=undefined'
+```
 
 See the [textbook](docs/TEXTBOOK.md) for the safety model,
 [hardware register](docs/HARDWARE_REGISTER.md) for target unknowns,

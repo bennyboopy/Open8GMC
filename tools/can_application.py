@@ -23,6 +23,14 @@ class Sample:
     timestamp_us: int
     valid: bool
 
+    def __post_init__(self):
+        if not microseconds(self.timestamp_us) or type(self.valid) is not bool:
+            raise ValueError("invalid sample timestamp or validity")
+
+
+def microseconds(value):
+    return type(value) is int and 0 <= value < 2**64
+
 
 def plausible(signal, value):
     """Check normalized host units and domains. Vehicle plausibility is separate."""
@@ -54,13 +62,15 @@ class MockInputs:
         if not isinstance(signal, Signal):
             raise ValueError("unknown signal")
         previous = self._samples.get(signal)
-        if sample.timestamp_us < 0 or (previous and sample.timestamp_us < previous.timestamp_us):
+        if previous and sample.timestamp_us < previous.timestamp_us:
             raise ValueError("sample timestamp regression")
         if sample.valid and not plausible(signal, sample.value):
             raise ValueError("implausible normalized signal value")
         self._samples[signal] = sample
 
     def read(self, signal: Signal, now_us: int, max_age_us: int) -> Optional[Sample]:
+        if not microseconds(now_us) or not microseconds(max_age_us):
+            raise ValueError("invalid read time or maximum age")
         sample = self._samples.get(signal)
         if sample and sample.valid and 0 <= now_us - sample.timestamp_us <= max_age_us:
             return sample

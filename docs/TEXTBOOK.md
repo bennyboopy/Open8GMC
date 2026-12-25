@@ -263,6 +263,9 @@ speed, absolute MAP, throttle percentage, coolant temperature, static
 torque, transmission temperature and gear, and a torque request. Each
 sample includes validity and a monotonic microsecond timestamp. Missing,
 invalid, future, and expired samples are unavailable to consumers. The mock
+requires a boolean validity flag and unsigned 64-bit integer timestamps and
+ages. Classic CAN frames require integer identifiers and DLCs and immutable
+payload bytes, including when constructed directly in Python. The mock
 also checks basic normalized units and domains, including positive absolute
 MAP, nonnegative RPM, throttle percentage, and the synthetic P/R/N/D states.
 These checks do not establish vehicle plausibility or wire encoding. The
@@ -326,6 +329,12 @@ Negative motoring torque is preserved. A stopped engine has no valid running
 estimate. Requests, capability, and vehicle-reported torque remain separate
 from this estimate. [RE-011](https://github.com/bennyboopy/Open8GMC/issues/15)
 
+Torque lookup requires axis labels `rpm`, `fraction` and `crank degree`.
+Every gross efficiency cell must be in (0, 1], every spark factor in [0, 1],
+and every combined loss nonnegative. Validate the entire table because
+interpolation can hide out-of-range inputs. A rejected estimate clears its
+validity and data.
+
 Validate with dynamometer measurements across RPM, load, valve mode, fuel,
 spark and temperatures. Compare flywheel torque with an independent
 measurement and correlate decoded OEM reported torque separately. Track
@@ -363,6 +372,8 @@ CRC provides accidental integrity checking.
 
 Schema 1 is a synthetic host schema. Its payload contains ascending u16
 parameter IDs, u16 element counts, and little-endian binary64 values.
+The Python encoder requires integer IDs. Boolean and floating-point keys can
+compare equal to integers in Python and are rejected before serialization.
 Dimensions and units come from the shared schema. Document values are immutable snapshots. Tables store the final
 axis contiguously. All records are mandatory. The decoder caps payload at
 4096 bytes and rejects incompatible IDs, order, dimensions and values.

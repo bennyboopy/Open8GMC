@@ -26,6 +26,10 @@ class Frame:
 
     def __post_init__(self):
         limits = {"standard": 0x7FF, "extended": 0x1FFFFFFF}
+        if (type(self.timestamp_us) is not int or type(self.identifier) is not int
+                or type(self.dlc) is not int or not isinstance(self.data, bytes)
+                or not isinstance(self.channel, str) or not isinstance(self.format, str)):
+            raise ValueError("invalid Classic CAN field type")
         if self.format not in limits or not 0 <= self.identifier <= limits[self.format]:
             raise ValueError("invalid format or identifier")
         if not 0 <= self.timestamp_us < 2**64 or not CHANNEL.fullmatch(self.channel):
@@ -83,8 +87,10 @@ def read_capture(stream, format_):
             raise ValueError("line 1: unexpected CSV header")
         parse = csv_frame
         start = 2
-    else:
+    elif format_ == "candump":
         rows, parse, start = stream, candump_frame, 1
+    else:
+        raise ValueError("unsupported capture format")
     previous = None
     for line, row in enumerate(rows, start):
         try:
@@ -147,6 +153,9 @@ class Series:
 
 
 def inventory(frames, expected_period_us=None, timeout_us=None):
+    for duration in (expected_period_us, timeout_us):
+        if duration is not None and (type(duration) is not int or not 0 <= duration < 2**64):
+            raise ValueError("invalid capture duration")
     series = {}
     end_us = 0
     for frame in frames:
