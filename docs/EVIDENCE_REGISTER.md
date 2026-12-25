@@ -57,6 +57,22 @@ and target behavior remain unverified.
 | Pressure sensor mapping | Recovered project record | [RE-006](https://github.com/bennyboopy/Open8GMC/issues/8) cites the MM8GMC textbook v0.16 chapter 6 and master handoff REV7. Historical PCM57/58 measurements to sensor return were 47.2/46.8 kΩ and to reference were 67.2/66.9 kΩ. Powered routing remains unresolved. |
 | Pressure calibration and signed difference | Synthetic-tested | Mock inputs exercise independent channels, endpoint and midpoint conversion, electrical validity, saturation, stale or missing samples, ADC limits, and signed pressure difference. The fixture is not a production sensor transfer curve. |
 
+## RE-007
+
+[Issue #9](https://github.com/bennyboopy/Open8GMC/issues/9) cites master
+handoff REV7 sections 9 and 45 and textbook chapter 12. The Group-C edge
+labels, writer and VVA anchors in the [host model](TEXTBOOK.md#host-multiair-event-model)
+are recovered project records. The reported MPC5565MZQ132 marking still
+needs original specimen evidence in [RE-001](https://github.com/bennyboopy/Open8GMC/issues/3).
+No new physical ownership or hydraulic evidence was obtained.
+
+The original synthetic C fixtures replay an eight-slot wheel, reserve a
+mock channel and check all 720,000 start positions at the configured upper
+width. Tests also cover lower and upper bounds, conversion overflow, stale
+crank and cam evidence, missing or conflicting reservations, generation
+mismatch, driver status and firmware faults. These results cover host
+arithmetic and inhibition only.
+
 ## RE-008
 
 | Item | Grade | Provenance and limits |

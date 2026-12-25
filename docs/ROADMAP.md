@@ -6,6 +6,12 @@ Build and run the safe-state and fault tests on a host. Record hardware
 hypotheses, evidence gaps, and source provenance. Track review in
 [FW-001](https://github.com/bennyboopy/Open8GMC/issues/1).
 
+[RE-007](https://github.com/bennyboopy/Open8GMC/issues/9) supports hypothetical
+MultiAir windows in host replay. Physical interpretation requires resolved
+channel ownership, cylinder mapping and independently measured electrical
+and hydraulic response. Keep these gates separate from the synthetic replay
+in [RE-015](https://github.com/bennyboopy/Open8GMC/issues/20).
+
 ## Target qualification
 
 [RE-001](https://github.com/bennyboopy/Open8GMC/issues/3) tracks specimen

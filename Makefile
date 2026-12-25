@@ -1,7 +1,7 @@
 CFLAGS ?= -O2 -g
 VLE_PREFIX ?= powerpc-eabivle-
 TEST_FLAGS = -std=c11 -Wall -Wextra -Wpedantic -Werror -UNDEBUG
-TEST_BINARIES = build/test_firmware build/test_etpu build/test_pressure build/test_trigger build/test_engine_math build/test_torque build/test_throttle
+TEST_BINARIES = build/test_firmware build/test_etpu build/test_pressure build/test_trigger build/test_multiair build/test_engine_math build/test_torque build/test_throttle
 
 .PHONY: all test clean
 all: $(TEST_BINARIES)
@@ -11,6 +11,7 @@ test: $(TEST_BINARIES)
 	./build/test_etpu
 	./build/test_pressure
 	./build/test_trigger
+	./build/test_multiair
 	./build/test_engine_math
 	./build/test_torque
 	./build/test_throttle
@@ -21,6 +22,11 @@ build/test_etpu: src/etpu.c tests/test_etpu.c include/open8gmc/etpu.h Makefile
 build/test_pressure: src/pressure.c tests/test_pressure.c include/open8gmc/pressure.h Makefile
 
 build/test_trigger: src/trigger.c tests/test_trigger.c include/open8gmc/trigger.h Makefile
+
+build/test_multiair: LDLIBS += -lm
+build/test_multiair: src/multiair.c src/firmware.c src/etpu.c src/trigger.c tests/test_multiair.c \
+                     include/open8gmc/multiair.h include/open8gmc/firmware.h \
+                     include/open8gmc/etpu.h include/open8gmc/trigger.h Makefile
 
 build/test_engine_math: LDLIBS += -lm
 build/test_engine_math: src/engine_math.c tests/test_engine_math.c include/open8gmc/engine_math.h Makefile
