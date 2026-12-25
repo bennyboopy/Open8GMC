@@ -94,3 +94,11 @@ timing, saturation, tracking, reset and driver failure using synthetic inputs.
 Historical actuator attribution and APP/TPS behavior are discussed in
 [RE-012](https://github.com/bennyboopy/Open8GMC/issues/16). Physical transfer
 curves and the bridge identity remain unverified.
+
+## RE-013
+
+The proposed synthetic schema and mock transaction semantics are host-tested
+with canonical encoding, CRC check vector, corrupted or truncated images,
+invalid parameters, write interruption, conflicting generations and
+generation exhaustion. No physical flash or EEPROM evidence was used.
+[RE-013](https://github.com/bennyboopy/Open8GMC/issues/18)

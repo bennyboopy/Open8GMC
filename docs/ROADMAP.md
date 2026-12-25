@@ -18,3 +18,6 @@ device.
 Host torque and throttle simulations use synthetic characterization. Target
 integration requires dyno characterization, verified routing and
 independently validated shutdown and torque mitigation.
+
+The host calibration codec and stored generations precede the offline
+Studio editor. Activation requires a separate reviewed protocol.
