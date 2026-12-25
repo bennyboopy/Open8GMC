@@ -1,10 +1,29 @@
 #include "open8gmc/torque.h"
 
 #include <math.h>
+#include <string.h>
 
 static bool fresh(uint64_t sample, uint64_t now, uint64_t max_age)
 {
     return sample <= now && now - sample <= max_age;
+}
+
+/* Interpolation checks dimensions, finite cells and axis ordering first.
+ * Reject invalid source cells even when the query blends them into range. */
+static bool valid_cells(Open8gmcTorqueCalibration c)
+{
+    for (size_t i = 0; i < c.surface_count; ++i) {
+        if (c.gross_efficiency[i] <= 0 || c.gross_efficiency[i] > 1 ||
+            c.friction_accessory_nm[i] < 0) {
+            return false;
+        }
+    }
+    for (size_t i = 0; i < c.spark_count; ++i) {
+        if (c.spark_factor[i] < 0 || c.spark_factor[i] > 1) {
+            return false;
+        }
+    }
+    return true;
 }
 
 bool open8gmc_torque(Open8gmcTorqueInput in, Open8gmcTorqueCalibration c,
@@ -16,6 +35,9 @@ bool open8gmc_torque(Open8gmcTorqueInput in, Open8gmcTorqueCalibration c,
     *out = (Open8gmcTorqueEstimate){0};
     if (!in.valid || !in.cylinders || !in.cylinder_count || in.cylinder_count > 16 ||
         !c.provenance || !c.provenance[0] || !in.valve_mode || in.valve_mode != c.valve_mode ||
+        !c.rpm.unit || strcmp(c.rpm.unit, "rpm") ||
+        !c.load.unit || strcmp(c.load.unit, "fraction") ||
+        !c.spark_delta.unit || strcmp(c.spark_delta.unit, "crank degree") ||
         !isfinite(in.rpm) || in.rpm <= 0 || !isfinite(in.lhv_j_kg) || in.lhv_j_kg <= 0 ||
         !isfinite(in.displacement_m3) || in.displacement_m3 <= 0 ||
         !fresh(in.timestamp_us, in.now_us, in.max_age_us)) {
@@ -58,7 +80,7 @@ bool open8gmc_torque(Open8gmcTorqueInput in, Open8gmcTorqueCalibration c,
         spark < 0 || spark > 1 ||
         !open8gmc_interp2(c.rpm, c.load, c.pumping_nm, c.surface_count, in.rpm, in.load, &pumping) ||
         !open8gmc_interp2(c.rpm, c.load, c.friction_accessory_nm, c.surface_count, in.rpm, in.load, &friction) ||
-        friction < 0) {
+        friction < 0 || !valid_cells(c)) {
         return false;
     }
 

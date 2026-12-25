@@ -21,5 +21,9 @@
   synchronization tests.
 - Added offline Classic CAN capture inventory and timestamped mock engine
   and transmission application samples.
+- Added host fuel, spark, torque and throttle models, the schema 1 codec and
+  mock slot transactions, and optional object-only VLE qualification probes.
+- Checked torque units and every efficiency and loss cell before reporting
+  an estimate. Tightened replay clock, frame and calibration ID validation.
 - Added the offline Tkinter calibration editor with strict cell validation,
   last-change undo, baseline comparison, and atomic Save As.

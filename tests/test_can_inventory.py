@@ -1,4 +1,5 @@
 import io
+from dataclasses import replace
 import unittest
 
 from tools.can_application import MockInputs, Sample, Signal
@@ -72,6 +73,29 @@ class CanInventoryTests(unittest.TestCase):
         frames = [candump_frame("(2) can0 123#"), candump_frame("(1) can1 123#")]
         with self.assertRaisesRegex(ValueError, "timestamp regression"):
             inventory(frames)
+
+    def test_replay_requires_typed_timestamps_payloads_and_validity(self):
+        frame = candump_frame("(0) can0 123#01")
+        for changes in (dict(identifier=True), dict(dlc=1.0), dict(data=bytearray([1]))):
+            with self.subTest(changes=changes), self.assertRaises(ValueError):
+                replace(frame, **changes)
+        inputs = MockInputs()
+        for bad in (True, -1, 0.5, 2**64, float("nan")):
+            with self.subTest(bad=bad):
+                with self.assertRaises(ValueError):
+                    replace(frame, timestamp_us=bad)
+                with self.assertRaises(ValueError):
+                    inventory([frame], timeout_us=bad)
+                with self.assertRaises(ValueError):
+                    Sample(1, bad, True)
+                with self.assertRaises(ValueError):
+                    inputs.read(Signal.TORQUE_REQUEST_NM, bad, 10)
+                with self.assertRaises(ValueError):
+                    inputs.read(Signal.TORQUE_REQUEST_NM, 0, bad)
+        with self.assertRaises(ValueError):
+            Sample(1, 0, "false")
+        with self.assertRaises(ValueError):
+            self.report("(0) can0 123#01", "unknown")
 
     def test_mock_signal_domains(self):
         inputs = MockInputs()

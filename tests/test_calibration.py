@@ -20,6 +20,13 @@ def change_payload(image, payload):
 
 
 class CalibrationTests(unittest.TestCase):
+    def test_parameter_ids_are_integers_even_when_keys_compare_equal(self):
+        for substitute in (True, 1.0):
+            values = dict(fixture().values)
+            values[substitute] = values.pop(1)
+            with self.subTest(key=substitute), self.assertRaises(ValueError):
+                encode(Document(1, values))
+
     def test_roundtrip_crc_and_byte_order(self):
         self.assertEqual(crc32(b"123456789"), 0xCBF43926)
         image = encode(fixture(0x0102030405060708))
