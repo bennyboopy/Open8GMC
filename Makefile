@@ -1,7 +1,7 @@
 CFLAGS ?= -O2 -g
 VLE_PREFIX ?= powerpc-eabivle-
 TEST_FLAGS = -std=c11 -Wall -Wextra -Wpedantic -Werror -UNDEBUG
-TEST_BINARIES = build/test_firmware build/test_etpu build/test_pressure build/test_trigger build/test_multiair build/test_engine_math build/test_torque build/test_throttle
+TEST_BINARIES = build/test_firmware build/test_etpu build/test_pressure build/test_trigger build/test_multiair build/test_engine_math build/test_torque build/test_throttle build/test_supervision
 
 .PHONY: all test clean
 all: $(TEST_BINARIES)
@@ -15,6 +15,7 @@ test: $(TEST_BINARIES)
 	./build/test_engine_math
 	./build/test_torque
 	./build/test_throttle
+	./build/test_supervision
 
 build/test_firmware: src/firmware.c tests/test_firmware.c include/open8gmc/firmware.h Makefile
 build/test_etpu: src/etpu.c tests/test_etpu.c include/open8gmc/etpu.h Makefile
@@ -36,6 +37,8 @@ build/test_torque: src/torque.c src/engine_math.c tests/test_torque.c include/op
 
 build/test_throttle: LDLIBS += -lm
 build/test_throttle: src/throttle.c src/firmware.c tests/test_throttle.c include/open8gmc/throttle.h include/open8gmc/firmware.h Makefile
+
+build/test_supervision: src/supervision.c src/firmware.c tests/test_supervision.c include/open8gmc/supervision.h include/open8gmc/firmware.h Makefile
 
 $(TEST_BINARIES):
 	mkdir -p build

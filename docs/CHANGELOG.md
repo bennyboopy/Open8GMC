@@ -29,3 +29,5 @@
   an estimate. Tightened replay clock, frame and calibration ID validation.
 - Added the offline Tkinter calibration editor with strict cell validation,
   last-change undo, baseline comparison, and atomic Save As.
+- Added host startup and task deadline checks, latched reset and power
+  faults, independent inhibit checks and mock watchdog eligibility.

@@ -30,3 +30,8 @@ Studio editor. Activation requires a separate reviewed protocol.
 
 Studio v0.01 covers offline schema-driven editing. Dashboard and live
 transports depend on a stable telemetry interface and separate review.
+
+[RE-018](https://github.com/bennyboopy/Open8GMC/issues/29) supplies host
+task and reset supervision. [RE-017](https://github.com/bennyboopy/Open8GMC/issues/28)
+still needs qualified power, clock, watchdog and recovery evidence and
+independent physical output isolation across early startup.

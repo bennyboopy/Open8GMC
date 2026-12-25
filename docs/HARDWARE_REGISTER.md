@@ -32,3 +32,12 @@ For the throttle, identify the fitted bridge and MCU routing. Measure
 APP/TPS curves, spring rest, reference supplies, current and motor behavior
 on an isolated protected fixture. Independently verify shutdown and fault
 reaction and complete a system-level hazard review before target operation.
+
+For [RE-018](https://github.com/bennyboopy/Open8GMC/issues/29), record the
+fitted power and supervision ICs and oscillator markings on the spare ECU.
+Trace supply, reset and output-enable paths with power off. Correlate
+rail, current, clock and reset measurements with passive observations only
+after power, recovery, protection and physical isolation are qualified,
+with all actuator loads disconnected. Record pin ownership, waveform
+uncertainty and relevant datasheets and errata. Keep unknown nets undriven
+and the spare isolated from the vehicle.
