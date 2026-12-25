@@ -246,6 +246,65 @@ and CAM functions are design references. Verify eTPU generation and licensing
 before reuse. [RE-008](https://github.com/bennyboopy/Open8GMC/issues/11) ·
 [NXP AN3769](https://www.nxp.com/docs/en/application-note/AN3769.pdf)
 
+## Host MultiAir event model
+
+[RE-007](https://github.com/bennyboopy/Open8GMC/issues/9) separates four
+quantities. A strategy supplies the desired valve interval for the current
+evaluation. A synthetic phase shift produces a hypothetical electrical
+window. The simulated driver supplies only a timestamped valid/fault
+observation. Independently recorded lift in metres at a given crank angle
+describes the hydraulic response. A valid window predicts neither lift nor
+actual opening and closing angles. The observation check covers age, phase
+domain and finite nonnegative lift. It supplies no physical acceptance limit.
+
+Use an initialized disable-only firmware instance, a replay trigger, and a
+zero-initialized resource table. Reserve a **synthetic** mapping once with
+`open8gmc_etpu_allocate` and check for `OPEN8GMC_ETPU_ALLOCATED` before
+evaluating the scenario. Each call to `open8gmc_multiair_window` checks the
+current owner, the supplied configuration and its generation, fresh driver
+status and a fresh 720-degree trigger snapshot. Use one monotonic clock in
+microseconds. A firmware fault, missing disable confirmation or failed
+check invalidates the result and clears the window. The function neither
+latches faults nor changes ownership. The replay supervisor handles fault
+history. There is no physical channel assignment or cylinder schedule.
+
+Angles use crank millidegrees in `[0, 720000)`. Width is forward distance
+from start to end modulo 720000. Equal endpoints are invalid. Width must
+lie within inclusive configured bounds strictly between zero and a cycle.
+Subtract the configured advance from both endpoints modulo 720000. This
+preserves width by construction. The shift is an explicit fixture input
+with no OEM transfer function implied.
+
+At constant speed, a span of `a` millidegrees lasts
+`a * 500 / (3 * rpm)` microseconds. The inverse is
+`duration_us * rpm * 3 / 500` millidegrees. The standalone converters
+accept positive spans through one cycle. They use host double precision,
+round to the nearest integer with ties up and reject results below one
+unit, overflow, nonfinite input and nonpositive speed. The window reports
+a relative duration only. It cannot represent acceleration between edges.
+
+### Characterization evidence still needed
+
+The RE-007 handoff attributes Group-C APIs 8–11 to candidate channels 23–26
+and reports Function 3 parameter `+0x11` (AID04) as ERTB Match B logical
+low and `+0x0D` (AID03) as ERTA Match A logical high. It cites a candidate
+writer at `0x265BC–0x2673A`, a VVA surface at `0x1CD986`, interpolation
+at `0x8DAB0` and selected state at `0x40002298`. The path from this state
+to the two edges remains unresolved. These historical observations establish
+neither stage polarity nor a current profile. The single-eTPU correction and
+unresolved 23/24 ownership in [RE-005](https://github.com/bennyboopy/Open8GMC/issues/5)
+still apply.
+
+Physical validation requires confirmed routing, fitted driver topology,
+independent inhibit and a protected, current-limited isolated fixture under
+separate review. Establish cylinder identity and crank reference independently.
+Correlate OEM logical edges with measured supply and coil voltage, current
+and driver status across temperature and speed. Record clock alignment and
+uncertainty. Compare electrical timing to independent lift traces across oil
+temperature and pressure to quantify hydraulic delay and repeatability.
+Check predictions on held-out data before accepting any transfer model.
+All physical mappings, limits and response data remain open.
+
 ## Passive CAN and automatic transmission interface
 
 The service references cited in RE-009 describe CAN-C at 500 kbit/s, CAN-B

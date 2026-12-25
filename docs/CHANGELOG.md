@@ -19,6 +19,8 @@
   conversion, with electrical, freshness, and saturation checks.
 - Added host-only synthetic crank/cam trigger replay and 360/720-degree
   synchronization tests.
+- Added host-only MultiAir interval and angle/time checks with synthetic
+  ownership, trigger replay, driver status and independent lift observations.
 - Added offline Classic CAN capture inventory and timestamped mock engine
   and transmission application samples.
 - Added host fuel, spark, torque and throttle models, the schema 1 codec and
