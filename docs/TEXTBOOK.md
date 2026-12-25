@@ -211,3 +211,37 @@ synthetic.
 The regulator and front-end measurements, the eQADC configuration, the
 sensor transfer curve, and powered routing remain specimen evidence gates.
 [RE-006](https://github.com/bennyboopy/Open8GMC/issues/8)
+
+## Host crank and cam replay
+
+The host state machine finds a candidate gap by comparing each interval to
+the previous ordinary interval. A second gap with the configured intervening
+tooth count establishes a 360-degree crank reference. A configured cam tooth
+observed twice, two revolutions apart, establishes 720-degree phase with the
+cam-bearing revolution as phase zero. The position API reports the last
+crank edge with the caller's reference offset, sample age in microseconds,
+and RPM estimated from the previous ordinary tooth period. A 720-degree
+angle is available only when cam phase is valid. Each read enforces age
+and timeout even if the replay caller has yet to poll. The crank timestamp
+and age describe the last crank edge. The phase timestamp records the
+latest confirming cam edge, which may arrive later. When a cam edge is
+expected, its synthetic deadline is one previous ordinary tooth period
+after the configured crank tooth. Reads fail beyond that deadline, even
+without a subsequent crank edge, and polling latches sync loss. Firing order is a
+validated four-cylinder permutation. Cylinder identity and TDC attribution
+remain unavailable pending a verified cylinder reference.
+
+The synthetic decoder uses fixed ratio windows for ordinary and gap intervals.
+This bounds the rate of change and jitter the replay accepts. Duplicate,
+missing, or extra edges, incorrect cam cadence, and expired or backward
+timestamps drop synchronization. Poll with the same monotonic timebase even
+when no edge arrives. A timestamp wrap is a loss of synchronization and
+requires reacquisition. No physical Fiat configuration is supplied.
+
+Fiat service literature describes a Hall CKP sensor. The RE-008 handoff
+reports 58 physical teeth with a unique gap and gives 60-2 as a candidate.
+Cam waveform, edge selection, crank reference to TDC, input conditioning,
+and cylinder phase need correlated captures on the specimen. The NXP CRANK
+and CAM functions are design references. Verify eTPU generation and licensing
+before reuse. [RE-008](https://github.com/bennyboopy/Open8GMC/issues/11) ·
+[NXP AN3769](https://www.nxp.com/docs/en/application-note/AN3769.pdf)
