@@ -126,3 +126,17 @@ Probe sources are independently authored. Tests cover missing-tool failure,
 ELF validation and VLE recognition. The NXP toolchain remains unavailable in
 this runtime, so no compiler-produced ECU object has been accepted.
 [RE-016](https://github.com/bennyboopy/Open8GMC/issues/21)
+
+## RE-018
+
+[Issue #29](https://github.com/bennyboopy/Open8GMC/issues/29) records
+MPC5565 reference manual chapter 4 and AN2817 sections 4–5 as the
+sources for reset and core watchdog behavior. These are manufacturer
+references for the candidate MCU. The fitted power controller, oscillator,
+reset and enable routes, external supervision and startup handshake still
+need specimen evidence.
+
+Host tests use original synthetic task observations. They check startup
+and task deadline boundaries, progress, missing or regressing observations,
+reset history, clock loss, brownout, independent inhibition, failed disable
+and global fault precedence. They make no physical timing claim.

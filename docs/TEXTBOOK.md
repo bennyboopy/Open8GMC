@@ -470,3 +470,62 @@ information, and disassembly. Generic Clang Book E output is insufficient
 for VLE. Neither NXP compiler execution nor runtime/ABI qualification has
 been completed. [NXP release notes](https://www.nxp.com/docs/en/release-note/S32DS-POWER-v1-2-RN.pdf) ·
 [RE-016](https://github.com/bennyboopy/Open8GMC/issues/21)
+
+## Host power, reset and task supervision
+
+[RE-018](https://github.com/bennyboopy/Open8GMC/issues/29) uses one
+monotonic microsecond clock per simulation. Initialize the firmware and
+then call `open8gmc_supervisor_init` with the start time, a positive startup
+budget and a positive deadline for each required task. The host fixture
+holds one to eight tasks by index. Each run supplies its own budgets.
+
+Call `open8gmc_supervisor_step` once per tick, starting at or after the
+start time. Subsequent ticks must strictly increase. Waiting for startup
+is unhealthy without a fault while the startup budget holds. Power, clock,
+independent inhibit and firmware checks apply throughout this wait.
+Completion must be observed by the inclusive deadline, with a healthy
+completion for every task. Losing startup completion later is a fault.
+
+Report each task's latest completion timestamp. From startup completion
+onward, the age and the gap between observed completions must each stay
+within its deadline. A fresh timestamp after a missed deadline cannot hide
+that gap. Observe often enough to meet this contract. The host cannot
+detect events omitted between samples. Missing, unhealthy, future, pre-run
+and regressing observations fail. The first complete set counts as progress.
+Subsequent mock service eligibility requires progress by **every** task
+since the last eligible tick. Repeated fresh samples can remain healthy
+without earning eligibility. The model performs no watchdog service.
+
+Check `open8gmc_supervisor_healthy` at consumption on the same tick.
+This checks live firmware faults and HAL disable confirmation again. Use
+`mock_service_eligible` only with that check. Eligibility confers no
+output or restart permission. The independent inhibit observation and the
+HAL confirmation must both be true. Both are simulated here.
+
+A reset cause describes one new event per observation. Every reset,
+including an unknown cause, latches a fault. Repeated events update the
+last cause and a saturating count. Clock regression or wrap, brownout,
+clock loss, failed inhibit and other faults also latch. The supervisor
+reports faults through the firmware disable-only interface. Later ticks
+preserve the initiating reasons and record further resets or disable failures.
+A successful disable retry leaves the faults latched. A new run requires explicit
+initialization of both the firmware and supervisor.
+
+### Physical startup dependencies
+
+The [MPC5565 reference manual, chapter 4](https://www.nxp.com/docs/pcn_attachments/15164_MPC5565RM.pdf)
+describes reset sources in SIU_RSR, the active-low RESET input and the
+separate RSTOUT output. A software external reset can assert RSTOUT
+without resetting the MCU. BOOTCFG and PLLCFG strap interpretation
+depends on RSTCFG. [AN2817, sections 4–5](https://www.nxp.com/docs/en/application-note/AN2817.pdf)
+describes core watchdog configuration through WTE, timebase dependence
+and write-once WRC behavior. The candidate stock header has WTE clear.
+Later core configuration and external supervision remain unknown.
+
+[RE-017](https://github.com/bennyboopy/Open8GMC/issues/28) needs independent
+physical output isolation through reset and early startup, captured reset
+cause, verified clock sources and lock behavior, and qualified watchdog
+coverage before relying on software health checks. Confirm the boot
+configuration and recovery path and reconcile observed supply, clock and
+reset timing with device documentation and errata. No target startup
+sequence or watchdog timing follows from these host tests.
