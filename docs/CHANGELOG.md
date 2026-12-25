@@ -31,3 +31,5 @@
   last-change undo, baseline comparison, and atomic Save As.
 - Added host startup and task deadline checks, latched reset and power
   faults, independent inhibit checks and mock watchdog eligibility.
+- Added an offline HIL record validator, synthetic fixture and uncertainty
+  checks for staged timing evidence.

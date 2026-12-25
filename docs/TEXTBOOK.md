@@ -529,3 +529,14 @@ coverage before relying on software health checks. Confirm the boot
 configuration and recovery path and reconcile observed supply, clock and
 reset timing with device documentation and errata. No target startup
 sequence or watchdog timing follows from these host tests.
+
+## HIL fixture evidence
+
+The [RE-020 fixture contract](HIL.md) separates host orchestration,
+hardware timing, protected conditioning and independent measurement.
+The offline validator checks stage prerequisites and matches revision-bound
+observations against an ordered synthetic CKP/CMP schedule. A timing
+interval that crosses the acceptance limit is inconclusive. A failed
+isolation check, stale sample, reset or missing edge fails the record.
+The 2 µs provisional objective applies only to an unconnected generator.
+An offline result carries no physical authorization.

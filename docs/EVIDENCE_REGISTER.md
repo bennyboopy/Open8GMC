@@ -140,3 +140,14 @@ Host tests use original synthetic task observations. They check startup
 and task deadline boundaries, progress, missing or regressing observations,
 reset history, clock loss, brownout, independent inhibition, failed disable
 and global fault precedence. They make no physical timing claim.
+
+## RE-020
+
+[Issue #31](https://github.com/bennyboopy/Open8GMC/issues/31) supplies the
+fixture plan and provisional generator objective. Its NI HIL and fault
+insertion references and CANalyst-II mode guide are background sources.
+The [fixture schema](HIL.md), implementation and example records were
+authored for this project with synthetic timing data. Tests exercise
+stage gates, mismatched revisions, timing uncertainty and failed stops.
+No instrument calibration, isolation, wiring, real waveform, or physical
+HIL stage has been verified.
