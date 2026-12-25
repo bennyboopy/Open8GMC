@@ -112,12 +112,14 @@ void open8gmc_throttle_step(Open8gmcThrottle *s, Open8gmcFirmware *fw,
         inhibit(s, fw, true);
         return;
     }
-    if ((proposed >= -1 && proposed <= 1) || (proposed > 1 && error < 0) ||
-        (proposed < -1 && error > 0)) {
-        s->integral = integral;
+    /* Limit this step's effort independently of the state carried forward.
+     * While saturated, let the stored integral unwind only as far as zero. */
+    if (fabs(proposed) > 1) {
+        integral = clamp(integral, fmin(0, s->integral), fmax(0, s->integral));
     }
+    s->integral = integral;
     s->target = target;
-    s->effort = clamp(error * c.kp + s->integral, -1, 1);
+    s->effort = clamp(proposed, -1, 1);
     s->plant_position = clamp(s->plant_position + s->effort * rate, 0, 1);
     s->effort_valid = true;
     s->state = OPEN8GMC_THROTTLE_TRACKING;

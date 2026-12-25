@@ -2,7 +2,8 @@ import struct
 import unittest
 from zlib import crc32
 
-from tools.calibration import Document, HEADER, MAX_GENERATION, MockStorage, decode, encode
+from tools.calibration import (Document, HEADER, MARKER, MAX_GENERATION, MAX_PAYLOAD,
+                               MockStorage, RECORD, decode, encode)
 
 
 def fixture(generation=1):
@@ -17,6 +18,14 @@ def change_payload(image, payload):
     fields[5:7] = [len(payload), crc32(payload)]
     header = HEADER.pack(*fields)
     return header[:-4] + struct.pack("<I", crc32(header[:-4])) + payload
+
+
+def single_bit_errors(data):
+    for index in range(len(data)):
+        for bit in range(8):
+            damaged = bytearray(data)
+            damaged[index] ^= 1 << bit
+            yield bytes(damaged)
 
 
 class CalibrationTests(unittest.TestCase):
@@ -51,13 +60,55 @@ class CalibrationTests(unittest.TestCase):
 
     def test_each_single_bit_error_and_truncation_is_rejected(self):
         image = encode(fixture())
-        for index in range(len(image)):
-            damaged = bytearray(image)
-            damaged[index] ^= 1
+        for damaged in single_bit_errors(image):
             with self.assertRaises(ValueError):
                 decode(damaged)
+        for index in range(len(image)):
             with self.assertRaises(ValueError):
                 decode(image[:index])
+
+    def test_crc_valid_incompatible_headers_and_negative_zero(self):
+        image = encode(fixture())
+        payload = image[HEADER.size:]
+        for field in (1, 3):  # format version, schema
+            fields = list(HEADER.unpack_from(image))
+            fields[field] += 1
+            header = HEADER.pack(*fields)[:-4]
+            with self.assertRaisesRegex(ValueError, "unsupported header or schema"):
+                decode(header + struct.pack("<I", crc32(header)) + payload)
+        offset = payload.index(RECORD.pack(3, 2) + struct.pack("<d", 0.0)) + RECORD.size
+        negative_zero = payload[:offset] + struct.pack("<d", -0.0) + payload[offset + 8:]
+        with self.assertRaisesRegex(ValueError, "negative zero"):
+            decode(change_payload(image, negative_zero))
+
+    def test_storage_budget_and_marker_corruption(self):
+        image = encode(fixture())
+        self.assertEqual(len(image), 232)
+        self.assertEqual(2 * (len(image) + MARKER.size), 496)
+        self.assertEqual(2 * (HEADER.size + MAX_PAYLOAD + MARKER.size), 8288)
+        storage = MockStorage()
+        storage.save(image)
+        storage.save(encode(fixture(2)))
+        for damaged in single_bit_errors(storage.slots[1].marker):
+            storage.slots[1].marker = damaged
+            self.assertEqual(storage.select(), (0, fixture()))
+
+    def test_duplicate_slot_alias_preserves_active_copy_on_interruption(self):
+        storage = MockStorage()
+        storage.save(encode(fixture()))
+        storage.slots[1] = storage.slots[0]
+
+        def interrupt(stage):
+            if stage == "marker_cleared":
+                raise OSError("power loss")
+
+        with self.assertRaises(OSError):
+            storage.save(encode(fixture(2)), interrupt)
+        self.assertEqual(storage.select(), (0, fixture()))
+        self.assertIsNot(storage.slots[0], storage.slots[1])
+        storage.save(encode(fixture(2)))
+        self.assertEqual(storage.select(), (1, fixture(2)))
+        self.assertEqual(storage.slots[0].committed(), fixture())
 
     def test_interruption_injection_at_every_boundary(self):
         for stage in ("marker_cleared", "image_written", "readback_verified", "marker_published"):

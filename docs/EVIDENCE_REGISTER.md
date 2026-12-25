@@ -108,6 +108,8 @@ specimen flywheel measurements remain open. [RE-011](https://github.com/bennyboo
 
 The host supervisor tests scaled and opposed sensors, plausibility faults,
 timing, saturation, tracking, reset and driver failure using synthetic inputs.
+Integral-only tests check sustained saturation and reversal across both effort
+limits without retaining a stale bias.
 Historical actuator attribution and APP/TPS behavior are discussed in
 [RE-012](https://github.com/bennyboopy/Open8GMC/issues/16). Physical transfer
 curves and the bridge identity remain unverified.
@@ -117,8 +119,17 @@ curves and the bridge identity remain unverified.
 The proposed synthetic schema and mock transaction semantics are host-tested
 with canonical encoding, CRC check vector, corrupted or truncated images,
 invalid parameters, write interruption, conflicting generations and
-generation exhaustion. No physical flash or EEPROM evidence was used.
+generation exhaustion. Tests flip each of the 1856 image bits and 128
+marker bits individually and interrupt a save after duplicating a mock slot
+by reference. No physical flash or EEPROM evidence was used.
 [RE-013](https://github.com/bennyboopy/Open8GMC/issues/18)
+
+## RE-014
+
+The headless [Studio](https://github.com/bennyboopy/Open8GMC/issues/19)
+tests check cell identity, decimal underflow, undo, explicit storage staging
+and atomic replacement failure. They use synthetic documents. Widget
+behavior and operating-system support require separate checks.
 
 ## RE-016
 

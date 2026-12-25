@@ -194,7 +194,9 @@ converter uses configured ADC full scale and reference voltage, then
 interpolates absolute pressure in pascals between two calibration points.
 Electrical limits reject invalid input. Electrically valid readings beyond
 the calibration endpoints are marked saturated. Pressure differences require
-two fresh, unsaturated readings within the caller's maximum skew. The host
+two fresh, unsaturated readings within the caller's maximum skew. Check
+the return value of `open8gmc_pressure_difference` before using the result.
+A failed check leaves the previous value untouched. The host
 model retains fractional pascals in double precision. A target integer-Pa
 interface requires an explicit rounding and overflow policy with boundary
 tests before integration. The host requires a single monotonic millisecond
@@ -324,7 +326,9 @@ sample includes validity and a monotonic microsecond timestamp. Missing,
 invalid, future, and expired samples are unavailable to consumers. The mock
 requires a boolean validity flag and unsigned 64-bit integer timestamps and
 ages. Classic CAN frames require integer identifiers and DLCs and immutable
-payload bytes, including when constructed directly in Python. The mock
+payload bytes. Direct callers pass `Frame` instances to `inventory` and
+`Sample` instances to `MockInputs.supply` so both paths use the same
+constructor checks as the synthetic tests. The mock
 also checks basic normalized units and domains, including positive absolute
 MAP, nonnegative RPM, throttle percentage, and the synthetic P/R/N/D states.
 These checks do not establish vehicle plausibility or wire encoding. The
@@ -405,8 +409,10 @@ The host model normalizes APP1/2 and TPS1/2 independently, including reversed
 transfer directions, then checks electrical limits, age, skew, and agreement.
 Pedal demand is reported separately from the supplied permitted target.
 A bounded slew and PI controller drives a synthetic first-order position
-update with anti-windup. Loss of a required sample during tracking, sensor
-disagreement, tracking error, invalid timestep, driver fault or reset
+update with anti-windup. Each step limits the proposed PI effort to
+`[-1, 1]`. During saturation the stored integral may move toward zero,
+but it cannot grow or reverse sign. Loss of a required sample during
+tracking, sensor disagreement, tracking error, invalid timestep, driver fault or reset
 invalidates simulated effort and requests the firmware safe state. The
 latched supervisor has no restart transition. A global firmware fault or
 unconfirmed disable takes precedence over simulation readiness and invalidates
@@ -433,23 +439,33 @@ Schema 1 is a synthetic host schema. Its payload contains ascending u16
 parameter IDs, u16 element counts, and little-endian binary64 values.
 The Python encoder requires integer IDs. Boolean and floating-point keys can
 compare equal to integers in Python and are rejected before serialization.
-Dimensions and units come from the shared schema. Document values are immutable snapshots. Tables store the final
-axis contiguously. All records are mandatory. The decoder caps payload at
-4096 bytes and rejects incompatible IDs, order, dimensions and values.
-Spark bounds constrain every base-spark cell.
+Dimensions and units come from the shared schema. Document values are
+immutable snapshots. Tables store the final axis contiguously. All records
+are mandatory. The decoder rejects incompatible IDs, order, dimensions and
+values. Spark bounds constrain every base-spark cell.
 
-The mock store stages a validated image into the inactive slot, verifies
-readback, and publishes a separate 16-byte O8CM marker with the generation
-and image CRC. Selection requires a complete valid image and marker.
-The highest committed generation wins. Conflicting equal generations are
-ambiguous. Exhaustion blocks further updates. Stage an edited document explicitly against the
-current committed generation. Save rechecks advancement, so a staged image
+Schema 1 has eight 4-byte record headers and 21 binary64 values. Including
+the file header, the image occupies 232 bytes. A 16-byte commit marker
+brings the cost to 248 bytes per slot or 496 bytes for two slots. At the
+decoder's 4096-byte payload cap the two-slot bound is
+`2 * (32 + 4096 + 16) = 8288` bytes. These are serialized sizes. Python
+object overhead, staging copies and any target storage geometry are separate.
+
+The mock store clears the inactive marker independently of the committed
+copy, writes the validated image, verifies readback and publishes a separate
+O8CM marker containing the generation and image CRC. Selection requires
+a complete valid image and marker. The highest committed generation wins.
+Conflicting equal generations are ambiguous. Exhaustion blocks further
+updates. Stage an edited document explicitly against the current committed
+generation. Save rechecks advancement, so a staged image
 cannot overwrite a newer or equal generation. If the commit result is
 unknown, reselect storage before retrying. These are simulated write
 boundaries. Activation and target storage geometry remain separate.
 
 Studio uses the shared codec for load, edit validation, and Save As.
-The editor keeps the last validated document on parse or edit failure.
+The editor requires integer parameter IDs and cell indices. It rejects
+nonzero decimal input that would round to zero in binary64. Parse or edit
+failure preserves the last validated document and undo history.
 Save As validates before writing and flushes a same-directory temporary
 file before atomic replacement. The document baseline updates only after
 replacement succeeds. Atomic replacement is a host filesystem operation

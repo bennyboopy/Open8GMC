@@ -50,6 +50,31 @@ class StudioTests(unittest.TestCase):
         self.assertEqual(storage.select()[1].values[1], (0.02,))
         self.assertEqual(saved.read_bytes(), edited)
 
+    def test_exact_ids_indices_and_nonzero_numeric_underflow(self):
+        self.editor.edit(4, 0, "-1.5")
+        current = self.editor.document
+        for key in (True, 1.0, 100):
+            with self.subTest(key=key):
+                with self.assertRaises(ValueError):
+                    self.editor.edit(key, 0, "0.02")
+                with self.assertRaises(ValueError):
+                    self.editor.grid(key)
+                with self.assertRaises(ValueError):
+                    self.editor.changed(key)
+        for index in (False, 1.0, -1, 6):
+            with self.subTest(index=index), self.assertRaises(ValueError):
+                self.editor.edit(4, index, "1")
+        for text in ("-1e-999", "+.1E-999", "1e999", 1):
+            with self.subTest(text=text), self.assertRaises(ValueError):
+                self.editor.edit(4, 0, text)
+        self.assertIs(self.editor.document, current)
+        self.editor.undo()
+        self.assertFalse(self.editor.dirty)
+        self.editor.edit(4, 0, "-0.000e-999")
+        self.assertEqual(self.editor.document.values[4][0], 0)
+        self.editor.edit(4, 0, "5e-324")
+        self.assertGreater(self.editor.document.values[4][0], 0)
+
     def test_invalid_edit_open_and_atomic_replacement_failure(self):
         self.editor.edit(4, 1, "-1.5")
         for text in ("nan", "1_2", "1000"):

@@ -1,5 +1,6 @@
 import io
 from dataclasses import replace
+from types import SimpleNamespace
 import unittest
 
 from tools.can_application import MockInputs, Sample, Signal
@@ -96,6 +97,19 @@ class CanInventoryTests(unittest.TestCase):
             Sample(1, 0, "false")
         with self.assertRaises(ValueError):
             self.report("(0) can0 123#01", "unknown")
+
+    def test_direct_callers_cannot_skip_frame_or_sample_validation(self):
+        frame = candump_frame("(0) can0 123#01")
+        invalid = SimpleNamespace(**{**vars(frame), "identifier": True})
+        with self.assertRaises(ValueError):
+            inventory([invalid])
+        inputs = MockInputs()
+        signal = Signal.TORQUE_REQUEST_NM
+        original = Sample(-5, 99, True)
+        inputs.supply(signal, original)
+        with self.assertRaises(ValueError):
+            inputs.supply(signal, SimpleNamespace(value=10, timestamp_us=99.5, valid="false"))
+        self.assertIs(inputs.read(signal, 100, 1), original)
 
     def test_mock_signal_domains(self):
         inputs = MockInputs()

@@ -64,7 +64,8 @@ Open8gmcPressureReading open8gmc_pressure_read(
     Open8gmcPressureHal hal, Open8gmcPressureSensor sensor,
     Open8gmcPressureCalibration calibration, uint64_t now_ms, uint64_t max_age_ms);
 
-/* Require fresh, unsaturated readings within max_skew_ms before computing lhs - rhs. */
+/* Require fresh, unsaturated readings within max_skew_ms before computing lhs - rhs.
+ * Only consume *difference_pa on true. Failure leaves it unchanged. */
 bool open8gmc_pressure_difference(
     Open8gmcPressureReading lhs, Open8gmcPressureReading rhs,
     uint64_t now_ms, uint64_t max_age_ms, uint64_t max_skew_ms,
