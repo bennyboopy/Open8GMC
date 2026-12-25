@@ -159,6 +159,8 @@ def inventory(frames, expected_period_us=None, timeout_us=None):
     series = {}
     end_us = 0
     for frame in frames:
+        if not isinstance(frame, Frame):
+            raise ValueError("expected a validated Classic CAN frame")
         if frame.timestamp_us < end_us:
             raise ValueError("timestamp regression")
         key = (frame.channel, frame.format, frame.identifier, frame.flags)

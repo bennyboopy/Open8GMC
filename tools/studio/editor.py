@@ -7,7 +7,23 @@ import tempfile
 
 from tools.calibration import Document, HEADER, MAX_PAYLOAD, SCHEMA, decode, encode, validate
 
-NUMBER = re.compile(r"[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[Ee][+-]?[0-9]+)?")
+NUMBER = re.compile(r"[+-]?(?P<significand>[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[Ee][+-]?[0-9]+)?")
+
+
+def parameter_for(identifier):
+    if type(identifier) is not int or identifier not in SCHEMA:
+        raise ValueError("unknown parameter ID")
+    return SCHEMA[identifier]
+
+
+def parse_cell(text):
+    match = NUMBER.fullmatch(text.strip()) if isinstance(text, str) else None
+    if not match:
+        raise ValueError("enter a decimal number")
+    value = float(match[0])
+    if value == 0 and any(digit in "123456789" for digit in match["significand"]):
+        raise ValueError("nonzero value is too small for binary64")
+    return value
 
 
 class Editor:
@@ -27,14 +43,12 @@ class Editor:
         self.previous = None
 
     def edit(self, identifier, index, text):
-        text = text.strip()
-        if not NUMBER.fullmatch(text):
-            raise ValueError("enter a decimal number")
+        parameter_for(identifier)
         values = self.document.values.copy()
         cells = list(values[identifier])
-        if not 0 <= index < len(cells):
+        if type(index) is not int or not 0 <= index < len(cells):
             raise ValueError("cell out of range")
-        cells[index] = float(text)
+        cells[index] = parse_cell(text)
         values[identifier] = tuple(cells)
         candidate = Document(self.document.generation, values)
         validate(candidate)
@@ -46,12 +60,13 @@ class Editor:
             self.document, self.previous = self.previous, None
 
     def changed(self, identifier):
+        parameter_for(identifier)
         old = self.baseline.values[identifier]
         new = self.document.values[identifier]
         return {index for index, (before, after) in enumerate(zip(old, new)) if before != after}
 
     def grid(self, identifier):
-        parameter = SCHEMA[identifier]
+        parameter = parameter_for(identifier)
         values = self.document.values[identifier]
         if len(parameter.shape) == 2:
             row_axis, column_axis = parameter.axes

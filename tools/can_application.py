@@ -61,6 +61,8 @@ class MockInputs:
     def supply(self, signal: Signal, sample: Sample):
         if not isinstance(signal, Signal):
             raise ValueError("unknown signal")
+        if not isinstance(sample, Sample):
+            raise ValueError("expected a validated application sample")
         previous = self._samples.get(signal)
         if previous and sample.timestamp_us < previous.timestamp_us:
             raise ValueError("sample timestamp regression")

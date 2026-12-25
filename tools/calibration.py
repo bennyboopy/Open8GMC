@@ -172,8 +172,10 @@ class MockStorage:
         index, current = self.select()
         if current and (current.generation == MAX_GENERATION or candidate.generation <= current.generation):
             raise ValueError("generation exhausted or did not advance")
-        slot = self.slots[0 if index is None else 1 - index]
-        slot.marker = b""
+        inactive = 0 if index is None else 1 - index
+        # Clear only this marker, even if a fixture duplicated a slot by reference.
+        slot = Slot(image=self.slots[inactive].image)
+        self.slots[inactive] = slot
         checkpoint("marker_cleared")
         slot.image = image
         checkpoint("image_written")

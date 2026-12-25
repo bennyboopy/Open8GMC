@@ -31,6 +31,9 @@
   the pressure difference result contract.
 - Added the offline Tkinter calibration editor with strict cell validation,
   last-change undo, baseline comparison, and atomic Save As.
+- Preserved the active mock calibration when slots share a reference.
+  Rejected untyped CAN inputs, ambiguous Studio cell IDs and edits that
+  would silently round a nonzero number to zero.
 - Added host startup and task deadline checks, latched reset and power
   faults, independent inhibit checks and mock watchdog eligibility.
 - Added an offline HIL record validator, synthetic fixture and uncertainty
