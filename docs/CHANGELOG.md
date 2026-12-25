@@ -19,3 +19,5 @@
   conversion, with electrical, freshness, and saturation checks.
 - Added host-only synthetic crank/cam trigger replay and 360/720-degree
   synchronization tests.
+- Added offline Classic CAN capture inventory and timestamped mock engine
+  and transmission application samples.
