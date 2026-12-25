@@ -27,6 +27,8 @@
   mock slot transactions, and optional object-only VLE qualification probes.
 - Checked torque units and every efficiency and loss cell before reporting
   an estimate. Tightened replay clock, frame and calibration ID validation.
+- Corrected simulated throttle effort during integral saturation and documented
+  the pressure difference result contract.
 - Added the offline Tkinter calibration editor with strict cell validation,
   last-change undo, baseline comparison, and atomic Save As.
 - Added host startup and task deadline checks, latched reset and power

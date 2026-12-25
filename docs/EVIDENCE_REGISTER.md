@@ -108,6 +108,8 @@ specimen flywheel measurements remain open. [RE-011](https://github.com/bennyboo
 
 The host supervisor tests scaled and opposed sensors, plausibility faults,
 timing, saturation, tracking, reset and driver failure using synthetic inputs.
+Integral-only tests check sustained saturation and reversal across both effort
+limits without retaining a stale bias.
 Historical actuator attribution and APP/TPS behavior are discussed in
 [RE-012](https://github.com/bennyboopy/Open8GMC/issues/16). Physical transfer
 curves and the bridge identity remain unverified.

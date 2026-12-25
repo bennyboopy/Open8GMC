@@ -194,7 +194,9 @@ converter uses configured ADC full scale and reference voltage, then
 interpolates absolute pressure in pascals between two calibration points.
 Electrical limits reject invalid input. Electrically valid readings beyond
 the calibration endpoints are marked saturated. Pressure differences require
-two fresh, unsaturated readings within the caller's maximum skew. The host
+two fresh, unsaturated readings within the caller's maximum skew. Check
+the return value of `open8gmc_pressure_difference` before using the result.
+A failed check leaves the previous value untouched. The host
 model retains fractional pascals in double precision. A target integer-Pa
 interface requires an explicit rounding and overflow policy with boundary
 tests before integration. The host requires a single monotonic millisecond
@@ -405,8 +407,10 @@ The host model normalizes APP1/2 and TPS1/2 independently, including reversed
 transfer directions, then checks electrical limits, age, skew, and agreement.
 Pedal demand is reported separately from the supplied permitted target.
 A bounded slew and PI controller drives a synthetic first-order position
-update with anti-windup. Loss of a required sample during tracking, sensor
-disagreement, tracking error, invalid timestep, driver fault or reset
+update with anti-windup. Each step limits the proposed PI effort to
+`[-1, 1]`. During saturation the stored integral may move toward zero,
+but it cannot grow or reverse sign. Loss of a required sample during
+tracking, sensor disagreement, tracking error, invalid timestep, driver fault or reset
 invalidates simulated effort and requests the firmware safe state. The
 latched supervisor has no restart transition. A global firmware fault or
 unconfirmed disable takes precedence over simulation readiness and invalidates

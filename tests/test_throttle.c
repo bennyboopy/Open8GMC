@@ -24,6 +24,39 @@ static void advance(Open8gmcThrottleInput *input)
     }
 }
 
+static void test_integral_saturation(Open8gmcThrottleConfig c, Open8gmcThrottleInput in)
+{
+    unsigned int requests = 0;
+    Open8gmcFirmware fw;
+    assert(open8gmc_init(&fw, (Open8gmcHal){&requests, disable}));
+    Open8gmcThrottle state = {0};
+    c.kp = 0;
+    c.ki = 100;
+    in.samples[2].volts = in.samples[3].volts = 2.5; /* Both TPS report 0.5. */
+    open8gmc_throttle_step(&state, &fw, c, in);
+    assert(state.state == OPEN8GMC_THROTTLE_READY && state.target == 0.5);
+
+    /* Repeated saturation, then an unsaturated bias followed by a step
+     * across the opposite limit. Neither direction may trap the bias. */
+    const struct {
+        double target, effort, integral;
+    } steps[] = {
+        {0.7, 1, 0}, {0.7, 1, 0}, {0.54, 0.4, 0.4},
+        {0.7, 1, 0.4}, {0.5, 0.4, 0.4}, {0.34, -1, 0},
+        {0.34, -1, 0}, {0.5, 0, 0},
+        {0.46, -0.4, -0.4}, {0.66, 1, 0}, {0.5, 0, 0}
+    };
+    for (size_t i = 0; i < sizeof steps / sizeof steps[0]; ++i) {
+        advance(&in);
+        in.permitted_target = steps[i].target;
+        open8gmc_throttle_step(&state, &fw, c, in);
+        assert(state.state == OPEN8GMC_THROTTLE_TRACKING && state.effort_valid);
+        assert(fabs(state.effort - steps[i].effort) < 1e-12);
+        assert(fabs(state.integral - steps[i].integral) < 1e-12);
+    }
+    assert(requests == 1 && fw.outputs_confirmed_disabled && !fw.faults);
+}
+
 int main(void)
 {
     unsigned int requests = 0;
@@ -41,6 +74,7 @@ int main(void)
                     {0.5, 100, true}, {4.5, 100, true}},
         .now_us = 105, .dt_s = 0.1, .permitted_target = 0.8, .target_valid = true
     };
+    test_integral_saturation(c, input);
     Open8gmcThrottle state = {0};
     open8gmc_throttle_step(&state, &fw, c, input);
     assert(state.state == OPEN8GMC_THROTTLE_READY && state.pedal == 0.5 && !state.effort_valid);
