@@ -27,3 +27,8 @@ For pressure acquisition, verify the eQADC configuration, ADC reference,
 front-end gain and offset, safe connector stimulus limits, sensor datasheet,
 and powered channel mapping. BARO connector routing remains unresolved.
 [RE-006](https://github.com/bennyboopy/Open8GMC/issues/8)
+
+For the throttle, identify the fitted bridge and MCU routing. Measure
+APP/TPS curves, spring rest, reference supplies, current and motor behavior
+on an isolated protected fixture. Independently verify shutdown and fault
+reaction and complete a system-level hazard review before target operation.
