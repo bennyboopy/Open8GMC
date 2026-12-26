@@ -186,6 +186,22 @@ Corroborate any physical output mapping against package pins, PCB routing, and
 driver connections. Treat logical IDs, native channels, and physical outputs
 as separate identifiers throughout. [RE-005B reconciliation](https://github.com/bennyboopy/Open8GMC/issues/5#issuecomment-7458112498)
 
+### RE-005B injector descriptor cross-check
+
+Under the candidate zero-based file mapping, four consecutive big-endian
+words at file offset `0xD2270` reference the four historical descriptor
+offsets in order. For each descriptor D the word at D+16 equals D−16,
+and D+20 matches the corresponding historical CPU RAM address. The byte
+at D−16 gives the candidate numbers 24, 23, 19 and 18 in descriptor order.
+For each number n the word at `0x2F570 + 4*n` equals D. This is a fitted
+index relationship across four entries. The actual table base, extent,
+lookup code and meaning of n remain unverified.
+
+Run the README canonical inventory and inspect `injector_descriptor_checks`.
+The twenty comparisons check stored relationships only. No field here
+identifies an active eTPU output. The overlap with PASS67 channels 23/24
+still requires consumer and activation traces and independent board routing.
+
 ## Host pressure acquisition
 
 MAP, TIP, and BARO are independent logical inputs. Host acquisition supplies

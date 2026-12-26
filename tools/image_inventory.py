@@ -46,12 +46,39 @@ def candidate_headers(prefix):
         }
 
 
+def descriptor_checks(prefix):
+    """Check historical file-relative anchors without inferring channel ownership."""
+    if len(prefix) < DESCRIPTOR_END:
+        return []
+
+    def word(offset):
+        return int.from_bytes(prefix[offset:offset + 4], "big")
+
+    checks = []
+    for i, number in enumerate((24, 23, 19, 18)):
+        offset = 0xD22C0 + 0x28 * i
+        # Compare expected relationships, never export arbitrary image fields.
+        checks.append({
+            "descriptor_file_offset": offset,
+            "candidate_number": number,
+            "ordered_reference_matches": word(0xD2270 + 4 * i) == offset,
+            "number_matches": prefix[offset - 16] == number,
+            "indexed_reference_matches": word(0x2F570 + 4 * number) == offset,
+            "preceding_record_matches": word(offset + 16) == offset - 16,
+            "ram_reference_matches": word(offset + 20) == 0x4000A004 + 0x4C * i,
+        })
+    return checks
+
+
+DESCRIPTOR_END = 0xD2338 + 24
+
+
 def inventory(image, require_canonical=False):
     digest = hashlib.sha256()
     pages = []
     prefix = bytearray()
     size = 0
-    prefix_size = LAS_OFFSETS[-1] + 8 if require_canonical else 0
+    prefix_size = max(DESCRIPTOR_END, LAS_OFFSETS[-1] + 8) if require_canonical else 0
     while page := image.read(PAGE_SIZE):
         digest.update(page)
         pages.append(page_summary(size, page))
@@ -63,6 +90,7 @@ def inventory(image, require_canonical=False):
     if require_canonical:
         if size != CANONICAL_SIZE or checksum != CANONICAL_SHA256:
             raise ValueError(f"canonical image mismatch (size {size}, SHA-256 {checksum})")
+        report["injector_descriptor_checks"] = descriptor_checks(prefix)
         report["candidate_headers"] = list(candidate_headers(prefix))
         report["address_mapping"] = "unverified; candidate offsets assume a zero-based flash read"
     return report
