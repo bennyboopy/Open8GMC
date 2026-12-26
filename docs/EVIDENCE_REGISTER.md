@@ -162,3 +162,12 @@ authored for this project with synthetic timing data. Tests exercise
 stage gates, mismatched revisions, timing uncertainty and failed stops.
 No instrument calibration, isolation, wiring, real waveform, or physical
 HIL stage has been verified.
+
+## RE-005B descriptor references
+
+[Issue #5](https://github.com/bennyboopy/Open8GMC/issues/5) supplied the
+descriptor and RAM anchors. Read-only inspection of the private canonical
+image confirmed all twenty [field comparisons](TEXTBOOK.md#re-005b-injector-descriptor-cross-check).
+The second index formula is an observation from this image. The number
+namespace and physical channel ownership remain unknown. The committed
+test builds synthetic relationships without importing OEM data.
